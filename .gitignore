@@ -7,3 +7,5 @@ nuget/
 *.nupkg
 *.snupkg
 artifacts/
+
+[Tt]est[Rr]esults/
