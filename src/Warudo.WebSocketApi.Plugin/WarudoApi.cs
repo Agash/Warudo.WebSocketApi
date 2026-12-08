@@ -123,8 +123,7 @@ internal sealed class WarudoApi : IWarudoApi
 
     public Task PluginMessageAsync(string pluginId, string action, string? payload)
     {
-        Plugin plugin =
-            Context.PluginManager.GetPlugin(pluginId)
+        Plugin plugin = Context.PluginManager.GetPlugin(pluginId)
             ?? throw new RpcException(RpcException.NotFound, $"No plugin '{pluginId}'.");
         plugin.OnMessageReceived(action, payload ?? string.Empty);
         return Task.CompletedTask;
@@ -135,8 +134,7 @@ internal sealed class WarudoApi : IWarudoApi
     public Task<Guid> AssetAddAsync(string typeId, string? name)
     {
         Scene scene = OpenedScene();
-        Asset asset =
-            scene.AddAsset(typeId)
+        Asset asset = scene.AddAsset(typeId)
             ?? throw new RpcException(RpcException.NotFound, $"No asset type '{typeId}'.");
         if (!string.IsNullOrEmpty(name))
         {
@@ -168,8 +166,7 @@ internal sealed class WarudoApi : IWarudoApi
 
     public Task<Guid> AssetImportAsync(JToken asset)
     {
-        SerializedAsset serialized =
-            Renumber(asset).ToObject<SerializedAsset>()
+        SerializedAsset serialized = Renumber(asset).ToObject<SerializedAsset>()
             ?? throw new RpcException(
                 RpcException.InvalidParams,
                 "The asset is not in Warudo's serialized form."
@@ -303,8 +300,7 @@ internal sealed class WarudoApi : IWarudoApi
         scene.AddGraph(graph);
         try
         {
-            Node node =
-                graph.AddNode(typeId)
+            Node node = graph.AddNode(typeId)
                 ?? throw new RpcException(RpcException.NotFound, $"No node type '{typeId}'.");
             if (inputs is JObject values)
             {
@@ -355,8 +351,7 @@ internal sealed class WarudoApi : IWarudoApi
 
     public Task<Guid> BlueprintImportAsync(JToken blueprint)
     {
-        SerializedGraph serialized =
-            Renumber(blueprint).ToObject<SerializedGraph>()
+        SerializedGraph serialized = Renumber(blueprint).ToObject<SerializedGraph>()
             ?? throw new RpcException(
                 RpcException.InvalidParams,
                 "The blueprint is not in Warudo's serialized form."
@@ -398,8 +393,7 @@ internal sealed class WarudoApi : IWarudoApi
 
     public Task<Guid> BlueprintAddNodeAsync(Guid blueprintId, string typeId, double? x, double? y)
     {
-        Node node =
-            Blueprint(blueprintId).AddNode(typeId)
+        Node node = Blueprint(blueprintId).AddNode(typeId)
             ?? throw new RpcException(RpcException.NotFound, $"No node type '{typeId}'.");
         node.GraphPosition = new Vector2((float)(x ?? 0), (float)(y ?? 0));
         Context.Service.BroadcastOpenedScene();
@@ -582,8 +576,7 @@ internal sealed class WarudoApi : IWarudoApi
 
     public Task GameObjectSetBlendShapeAsync(Guid assetId, string path, string name, double weight)
     {
-        SkinnedMeshRenderer renderer =
-            Child(assetId, path).GetComponent<SkinnedMeshRenderer>()
+        SkinnedMeshRenderer renderer = Child(assetId, path).GetComponent<SkinnedMeshRenderer>()
             ?? throw new RpcException(RpcException.NotFound, $"'{path}' has no skinned mesh.");
         int index = renderer.sharedMesh != null ? renderer.sharedMesh.GetBlendShapeIndex(name) : -1;
         if (index < 0)
@@ -603,8 +596,7 @@ internal sealed class WarudoApi : IWarudoApi
         int? materialIndex
     )
     {
-        Renderer renderer =
-            Child(assetId, path).GetComponent<Renderer>()
+        Renderer renderer = Child(assetId, path).GetComponent<Renderer>()
             ?? throw new RpcException(RpcException.NotFound, $"'{path}' has no renderer.");
         Material[] materials = renderer.materials;
         int index = materialIndex ?? 0;

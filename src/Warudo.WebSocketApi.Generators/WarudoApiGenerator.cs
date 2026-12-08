@@ -43,9 +43,8 @@ public sealed class WarudoApiGenerator : IIncrementalGenerator
                 file.Path.EndsWith("warudo-api.txt", StringComparison.OrdinalIgnoreCase)
             )
             .Select(static (file, ct) => file.GetText(ct)?.ToString() ?? string.Empty);
-        context.RegisterSourceOutput(
-            tables.Combine(side),
-            static (spc, input) => Emit(spc, input.Left, input.Right)
+        context.RegisterSourceOutput(tables.Combine(side), static (spc, input) =>
+            Emit(spc, input.Left, input.Right)
         );
     }
 

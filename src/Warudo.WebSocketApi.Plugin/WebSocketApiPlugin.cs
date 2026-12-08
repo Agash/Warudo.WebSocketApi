@@ -133,9 +133,8 @@ public sealed class WebSocketApiPlugin : Plugin
             CorePlugin core = Context.PluginManager.GetPlugin<CorePlugin>();
             await core.BeforeListenToPort();
             _server = new WebSocketServer(WebSocketHelpers.CreateLocalHostUri(Port));
-            _server.AddWebSocketService<ApiBehavior>(
-                "/",
-                behavior => behavior.Initialize(this, _api!, Token)
+            _server.AddWebSocketService<ApiBehavior>("/", behavior =>
+                behavior.Initialize(this, _api!, Token)
             );
             _server.Start();
             core.AfterListenToPort();

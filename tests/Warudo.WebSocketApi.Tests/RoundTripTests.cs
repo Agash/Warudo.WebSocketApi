@@ -170,11 +170,8 @@ public sealed class RoundTripTests
     public async Task FaultingMethod_IsAnsweredAsAnInternalErrorAndReported()
     {
         Exception? reported = null;
-        RpcSession session = new(
-            new FakeApi(),
-            Token,
-            authorized: true,
-            onFault: (_, ex) => reported = ex
+        RpcSession session = new(new FakeApi(), Token, authorized: true, onFault: (_, ex) =>
+            reported = ex
         );
 
         JObject reply = JObject.Parse(

@@ -84,10 +84,9 @@ foreach (string source in sources.Distinct())
     }
 }
 
-string unity =
-    System
-        .Diagnostics.FileVersionInfo.GetVersionInfo(Path.Combine(warudo, "Warudo.exe"))
-        .ProductVersion
+string unity = System
+    .Diagnostics.FileVersionInfo.GetVersionInfo(Path.Combine(warudo, "Warudo.exe"))
+    .ProductVersion
     ?? "unknown";
 Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(output))!);
 await File.WriteAllTextAsync(output, Table(unity, assets, nodes));

@@ -63,16 +63,13 @@ public sealed class WarudoTypesGenerator : IIncrementalGenerator
                 file.Path.EndsWith("warudo-types.txt", StringComparison.OrdinalIgnoreCase)
             )
             .Select(static (file, ct) => file.GetText(ct)?.ToString() ?? string.Empty);
-        context.RegisterSourceOutput(
-            tables.Combine(side),
-            static (spc, input) =>
+        context.RegisterSourceOutput(tables.Combine(side), static (spc, input) =>
+        {
+            if (string.Equals(input.Right, "Client", StringComparison.OrdinalIgnoreCase))
             {
-                if (string.Equals(input.Right, "Client", StringComparison.OrdinalIgnoreCase))
-                {
-                    Emit(spc, input.Left);
-                }
+                Emit(spc, input.Left);
             }
-        );
+        });
     }
 
     private static void Emit(SourceProductionContext context, string table)
