@@ -1,7 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <!-- Warudo loads plugins as .NET Standard 2.0 on its Mono runtime; the plugin compiles these sources in. -->
-    <TargetFramework>netstandard2.0</TargetFramework>
+    <!-- Warudo loads plugins on its Mono runtime, which ships the .NET Standard 2.1 facade; the plugin compiles
+         these sources in. -->
+    <TargetFramework>netstandard2.1</TargetFramework>
     <IsPackable>false</IsPackable>
     <RootNamespace>Warudo.WebSocketApi</RootNamespace>
     <WarudoApiSide>Server</WarudoApiSide>

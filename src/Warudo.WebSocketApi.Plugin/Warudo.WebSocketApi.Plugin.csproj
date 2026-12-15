@@ -4,7 +4,7 @@
     redistributable. build/package-plugin.ps1 builds it and packs the .warudo mod; CI builds and tests Core.
   -->
   <PropertyGroup>
-    <TargetFramework>netstandard2.0</TargetFramework>
+    <TargetFramework>netstandard2.1</TargetFramework>
     <IsPackable>false</IsPackable>
     <AssemblyName>Agash.Warudo.WebSocketApi</AssemblyName>
     <RootNamespace>Warudo.WebSocketApi</RootNamespace>

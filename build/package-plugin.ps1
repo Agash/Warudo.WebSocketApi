@@ -23,7 +23,7 @@ $plugin = Join-Path $root 'src\Warudo.WebSocketApi.Plugin\Warudo.WebSocketApi.Pl
 dotnet build $plugin -c Release -nologo "-p:WarudoManaged=$managed"
 if ($LASTEXITCODE -ne 0) { throw 'The plugin build failed.' }
 
-$dll = Join-Path $root 'src\Warudo.WebSocketApi.Plugin\bin\Release\netstandard2.0\Agash.Warudo.WebSocketApi.dll'
+$dll = Join-Path $root 'src\Warudo.WebSocketApi.Plugin\bin\Release\netstandard2.1\Agash.Warudo.WebSocketApi.dll'
 $out = Join-Path $root 'artifacts'
 New-Item -ItemType Directory -Force $out | Out-Null
 $mod = Join-Path $out 'WebSocketApi.warudo'
