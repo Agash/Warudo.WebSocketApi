@@ -7,7 +7,7 @@ inputs, triggers, blueprints, nodes, characters, and the objects inside an asset
 | Package / file | What it is |
 | --- | --- |
 | `WebSocketApi.warudo` | The plugin. Drop it into Warudo's `Warudo_Data/StreamingAssets/Plugins` folder. |
-| `Warudo.Client` | .NET 10 and 11 client, Native AOT compatible. |
+| `Warudo.Client` | .NET 11 and .NET 10 client, Native AOT compatible. |
 
 ## Why a plugin
 
