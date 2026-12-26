@@ -6,8 +6,8 @@
   <PropertyGroup>
     <TargetFramework>netstandard2.1</TargetFramework>
     <IsPackable>false</IsPackable>
-    <AssemblyName>Agash.Warudo.WebSocketApi</AssemblyName>
     <RootNamespace>Warudo.WebSocketApi</RootNamespace>
+    <AssemblyName>Agash.Warudo.WebSocketApi</AssemblyName>
     <WarudoApiSide>Server</WarudoApiSide>
     <WarudoManaged Condition="'$(WarudoManaged)' == ''"
       >C:\Program Files (x86)\Steam\steamapps\common\Warudo\Warudo_Data\Managed</WarudoManaged>
@@ -16,20 +16,30 @@
     <!-- Warudo's mod sandbox rejects the assembly, silently, when it carries AssemblyMetadata or
          AssemblyCopyright attributes; it accepts the SDK's other assembly info attributes. -->
     <GenerateRepositoryUrlAttribute>false</GenerateRepositoryUrlAttribute>
-    <Copyright />
+    <GenerateAssemblyCopyrightAttribute>false</GenerateAssemblyCopyrightAttribute>
     <!-- Warudo's attribute model needs public fields and methods named as its ports. -->
     <NoWarn>$(NoWarn);CA1051;CA1707;CA1720;CA1822;CA2007</NoWarn>
+    <ContinuousIntegrationBuild Condition="'$(CI)' == 'true'">true</ContinuousIntegrationBuild>
   </PropertyGroup>
 
   <ItemGroup>
     <Compile
-      Include="..\Warudo.WebSocketApi.Core\**\*.cs"
+      Include="../Warudo.WebSocketApi.Core/**/*.cs"
       Exclude="..\Warudo.WebSocketApi.Core\obj\**;..\Warudo.WebSocketApi.Core\bin\**"
     />
+  </ItemGroup>
+
+  <ItemGroup>
     <CompilerVisibleProperty Include="WarudoApiSide" />
-    <AdditionalFiles Include="..\..\protocol\warudo-api.txt" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <AdditionalFiles Include="../../protocol/warudo-api.txt" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference
-      Include="..\Warudo.WebSocketApi.Generators\Warudo.WebSocketApi.Generators.csproj"
+      Include="../Warudo.WebSocketApi.Generators/Warudo.WebSocketApi.Generators.csproj"
       OutputItemType="Analyzer"
       ReferenceOutputAssembly="false"
       PrivateAssets="all"
@@ -37,12 +47,12 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Reference Include="$(WarudoManaged)\Warudo.Core.dll" Private="false" />
-    <Reference Include="$(WarudoManaged)\Warudo.Plugins.Core.dll" Private="false" />
-    <Reference Include="$(WarudoManaged)\UnityEngine.dll" Private="false" />
-    <Reference Include="$(WarudoManaged)\UnityEngine.CoreModule.dll" Private="false" />
-    <Reference Include="$(WarudoManaged)\websocket-sharp.dll" Private="false" />
-    <Reference Include="$(WarudoManaged)\Newtonsoft.Json.dll" Private="false" />
-    <Reference Include="$(WarudoManaged)\UniTask.dll" Private="false" />
+    <Reference Include="$(WarudoManaged)/Warudo.Core.dll" Private="false" />
+    <Reference Include="$(WarudoManaged)/Warudo.Plugins.Core.dll" Private="false" />
+    <Reference Include="$(WarudoManaged)/UnityEngine.dll" Private="false" />
+    <Reference Include="$(WarudoManaged)/UnityEngine.CoreModule.dll" Private="false" />
+    <Reference Include="$(WarudoManaged)/websocket-sharp.dll" Private="false" />
+    <Reference Include="$(WarudoManaged)/Newtonsoft.Json.dll" Private="false" />
+    <Reference Include="$(WarudoManaged)/UniTask.dll" Private="false" />
   </ItemGroup>
 </Project>

@@ -1,234 +1,192 @@
-using System;
-using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
+using System.Globalization;
 using Cysharp.Threading.Tasks;
-using Newtonsoft.Json.Linq;
 using UnityEngine;
 using Warudo.Core;
 using Warudo.Core.Attributes;
 using Warudo.Core.Plugins;
+using Warudo.Core.Scenes;
+using Warudo.Core.Serializations;
 using Warudo.Core.Utils;
 using Warudo.Plugins.Core;
-using WebSocketSharp;
+using Warudo.WebSocketApi.Nodes;
 using WebSocketSharp.Server;
 
 namespace Warudo.WebSocketApi;
 
 /// <summary>
-/// Serves the Warudo WebSocket API (JSON-RPC 2.0) on localhost so other applications can read and drive the
-/// opened scene. Clients pair with the token shown in this plugin's settings.
+/// Serves the Warudo WebSocket API on this computer, so that other applications can read and control the opened scene.
 /// </summary>
 [PluginType(
     Id = "Agash.WebSocketApi",
     Name = "WebSocket API",
-    Description = "JSON-RPC 2.0 API over WebSocket for automation and streaming tools.",
+    Description = "Lets other applications on this computer read and control the opened scene.",
     Author = "Agash",
-    Version = WebSocketApiPlugin.PluginVersion,
+    Version = PluginVersion,
     NodeTypes = new[] { typeof(OnWebSocketApiEventNode), typeof(SendWebSocketApiEventNode) }
 )]
 public sealed class WebSocketApiPlugin : Plugin
 {
-    /// <summary>This plugin's version.</summary>
-    public const string PluginVersion = "0.1.0";
+    /// <summary>The version of the plugin.</summary>
+    public const string PluginVersion = "0.2.0";
 
-    /// <summary>The port the API listens on (localhost only).</summary>
+    /// <summary>The port it listens on.</summary>
     [DataInput]
     [Label("Port")]
     public int Port = 19071;
 
-    /// <summary>The token clients present to pair; keep it private.</summary>
+    /// <summary>The token an application needs to pair.</summary>
     [DataInput]
     [Label("Pairing token")]
+    [Description(
+        "Enter it in the application that controls Warudo. Whoever has it can control Warudo."
+    )]
     public string Token = string.Empty;
 
+    // All of it is used on Warudo's main thread only.
+    private readonly List<ApiConnection> _connections = [];
+    private readonly SceneMonitor _monitor;
     private WebSocketServer? _server;
-    private WarudoApi? _api;
-    private readonly List<ApiBehavior> _connections = new();
+    private (int Port, string Token) _served;
+
+    /// <summary>Initializes a new instance of the <see cref="WebSocketApiPlugin"/> class.</summary>
+    public WebSocketApiPlugin() => _monitor = new SceneMonitor(this);
 
     internal static WebSocketApiPlugin? Instance { get; private set; }
 
-    /// <summary>Makes a new pairing token, which disconnects every paired client.</summary>
+    /// <summary>Makes another pairing token, which disconnects every application.</summary>
     [Trigger]
     [Label("New pairing token")]
     public void RegenerateToken()
     {
-        SetDataInput(nameof(Token), NewToken(), broadcast: true);
-        Restart();
+        SetDataInput(
+            nameof(Token),
+            Guid.NewGuid().ToString("N") + Guid.NewGuid().ToString("N"),
+            broadcast: true
+        );
+
+        // Warudo saves the settings of a plugin only with its editor, and the token has to be the same at the next start.
+        Context.PluginManager.SavePluginData(this);
     }
+
+    /// <inheritdoc/>
+    public override void OnSceneLoaded(Scene scene, SerializedScene serializedScene)
+    {
+        base.OnSceneLoaded(scene, serializedScene);
+        if (scene is not null)
+        {
+            TemporaryGraphs.RemoveSaved(scene);
+            Publish(WarudoEvents.SceneOpened(scene.Name));
+        }
+    }
+
+    /// <inheritdoc/>
+    public override void OnSceneUnloaded(Scene scene)
+    {
+        foreach (ApiConnection connection in _connections)
+        {
+            connection.EndWatches();
+        }
+
+        base.OnSceneUnloaded(scene);
+    }
+
+    /// <inheritdoc/>
+    public override void OnUpdate()
+    {
+        base.OnUpdate();
+
+        // Warudo creates a plugin before it loads its settings, and updates it only afterwards.
+        if (string.IsNullOrEmpty(Token))
+        {
+            RegenerateToken();
+        }
+
+        if (_served != (Port, Token))
+        {
+            _served = (Port, Token);
+            Stop();
+            StartAsync(Port, Token).Forget();
+        }
+
+        _monitor.Update();
+    }
+
+    /// <summary>Whether an application is to be sent an event.</summary>
+    internal bool IsWanted(string name) => _connections.Exists(c => c.Wants(name));
+
+    /// <summary>Sends an event to every application that subscribed to it.</summary>
+    internal void Publish(RpcNotification notification)
+    {
+        foreach (ApiConnection connection in _connections)
+        {
+            if (connection.Wants(notification.Name))
+            {
+                connection.Post(notification.Frame);
+            }
+        }
+    }
+
+    internal void Add(ApiConnection connection) => _connections.Add(connection);
+
+    internal void Remove(ApiConnection connection) => _connections.Remove(connection);
 
     /// <inheritdoc/>
     protected override void OnCreate()
     {
         base.OnCreate();
         Instance = this;
-        if (string.IsNullOrEmpty(Token))
-        {
-            SetDataInput(nameof(Token), NewToken(), broadcast: true);
-        }
-
-        _api = new WarudoApi(this);
-        Watch(nameof(Port), Restart);
-        Start();
     }
 
     /// <inheritdoc/>
     protected override void OnDestroy()
     {
+        _served = default;
         Stop();
         Instance = null;
         base.OnDestroy();
     }
 
-    /// <inheritdoc/>
-    public override void OnSceneLoaded(
-        Warudo.Core.Scenes.Scene scene,
-        Warudo.Core.Serializations.SerializedScene serializedScene
-    )
-    {
-        base.OnSceneLoaded(scene, serializedScene);
-        Publish(WarudoEvents.SceneChanged, new JObject { ["name"] = scene.Name });
-    }
-
-    /// <inheritdoc/>
-    public override void OnSceneUnloaded(Warudo.Core.Scenes.Scene scene)
-    {
-        _api?.ClearWatches();
-        base.OnSceneUnloaded(scene);
-    }
-
-    /// <summary>Sends an event to every connection subscribed to it.</summary>
-    /// <param name="name">The event.</param>
-    /// <param name="data">Its data.</param>
-    internal void Publish(string name, JToken data)
-    {
-        string frame = RpcSession.Notification(name, data);
-        lock (_connections)
-        {
-            foreach (ApiBehavior connection in _connections)
-            {
-                connection.SendIfWanted(name, frame);
-            }
-        }
-    }
-
-    internal void Attach(ApiBehavior connection)
-    {
-        lock (_connections)
-        {
-            _connections.Add(connection);
-        }
-    }
-
-    internal void Detach(ApiBehavior connection)
-    {
-        lock (_connections)
-        {
-            _connections.Remove(connection);
-        }
-    }
-
-    private async void Start()
+    [SuppressMessage(
+        "Design",
+        "CA1031",
+        Justification = "Nothing waits for it, and whatever failed, the user is told that the plugin does not listen."
+    )]
+    private async UniTaskVoid StartAsync(int port, string token)
     {
         try
         {
             CorePlugin core = Context.PluginManager.GetPlugin<CorePlugin>();
             await core.BeforeListenToPort();
-            _server = new WebSocketServer(WebSocketHelpers.CreateLocalHostUri(Port));
-            _server.AddWebSocketService<ApiBehavior>("/", behavior =>
-                behavior.Initialize(this, _api!, Token)
+            if (_served != (port, token))
+            {
+                // The settings changed again, or the plugin was removed.
+                return;
+            }
+
+            WebSocketServer server = new(WebSocketHelpers.CreateLocalHostUri(port));
+            server.AddWebSocketService<ApiConnection>("/", connection =>
+                connection.Initialize(this, token)
             );
-            _server.Start();
+            server.Start();
+            _server = server;
             core.AfterListenToPort();
-            Debug.Log($"[WebSocketApi] Listening on ws://127.0.0.1:{Port}/");
+            Debug.Log(
+                $"[WebSocketApi] Listening on ws://127.0.0.1:{port.ToString(CultureInfo.InvariantCulture)}/"
+            );
         }
         catch (Exception ex)
         {
-            // async void is required for Warudo lifecycle callbacks, so nothing may escape it.
-            Log.UserError($"[WebSocketApi] Could not listen on port {Port}", ex);
+            Log.UserError(
+                $"[WebSocketApi] Could not listen on port {port.ToString(CultureInfo.InvariantCulture)}",
+                ex
+            );
         }
     }
 
     private void Stop()
     {
-        WebSocketServer? server = _server;
+        _server?.Stop();
         _server = null;
-        if (server is { IsListening: true })
-        {
-            server.Stop();
-        }
-    }
-
-    private void Restart()
-    {
-        Stop();
-        Start();
-    }
-
-    private static string NewToken()
-    {
-        byte[] bytes = Guid.NewGuid().ToByteArray();
-        byte[] more = Guid.NewGuid().ToByteArray();
-        return BitConverter.ToString(bytes).Replace("-", string.Empty).ToLowerInvariant()
-            + BitConverter.ToString(more).Replace("-", string.Empty).ToLowerInvariant();
-    }
-}
-
-/// <summary>One client connection: frames run on Warudo's main thread through an <see cref="RpcSession"/>.</summary>
-internal sealed class ApiBehavior : WebSocketBehavior
-{
-    private WebSocketApiPlugin? _plugin;
-    private RpcSession? _session;
-
-    public void Initialize(WebSocketApiPlugin plugin, IWarudoApi api, string token)
-    {
-        _plugin = plugin;
-        // A token in the connect URL (?token=) pairs at once; otherwise the client calls auth.pair.
-        string? presented = Context?.QueryString?["token"];
-        _session = new RpcSession(
-            api,
-            token,
-            authorized: !string.IsNullOrEmpty(presented) && presented == token,
-            onFault: static (method, ex) => Debug.LogError($"[WebSocketApi] {method} failed: {ex}")
-        );
-    }
-
-    public void SendIfWanted(string name, string frame)
-    {
-        if (
-            _session is not null
-            && _session.IsAuthorized
-            && _session.Wants(name)
-            && Context.WebSocket.ReadyState == WebSocketState.Open
-        )
-        {
-            SendAsync(frame, null);
-        }
-    }
-
-    protected override void OnOpen() => _plugin?.Attach(this);
-
-    protected override void OnClose(CloseEventArgs e) => _plugin?.Detach(this);
-
-    protected override void OnMessage(MessageEventArgs e)
-    {
-        string frame = e.Data;
-        Handle(frame).Forget();
-    }
-
-    private async UniTaskVoid Handle(string frame)
-    {
-        await UniTask.SwitchToMainThread();
-        try
-        {
-            string? reply = await _session!.HandleAsync(frame);
-            if (reply is not null && Context.WebSocket.ReadyState == WebSocketState.Open)
-            {
-                SendAsync(reply, null);
-            }
-        }
-        catch (Exception ex)
-        {
-            // RpcSession answers errors itself; this is a fault in the plugin, logged where users look.
-            Debug.LogException(ex);
-        }
     }
 }

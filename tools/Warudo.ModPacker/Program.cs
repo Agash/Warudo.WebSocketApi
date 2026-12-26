@@ -5,21 +5,20 @@ using System.Text;
 // Packs one plugin assembly into a .warudo mod that Warudo's mod loader (uMod 2) loads, without the Unity
 // editor or the Warudo SDK: a "UMOD" header, then a stored (uncompressed) zip of modinfo.dat, an empty
 // shared asset bundle, and assemblymodules.dat carrying the assembly.
-
 Dictionary<string, string> options = Parse(args);
 if (!options.TryGetValue("dll", out string? dll) || !options.TryGetValue("out", out string? output))
 {
-    Console.Error.WriteLine(
+    await Console.Error.WriteLineAsync(
         "usage: Warudo.ModPacker --dll <plugin.dll> --out <mod.warudo> [--name ..] [--version ..] [--description ..] [--author ..]"
     );
-    Console.Error.WriteLine(
+    await Console.Error.WriteLineAsync(
         "       [--warudo-version 2.9.0] [--unity-version 2021.3.45f2] [--umod-version 0.14.3]"
     );
     return 2;
 }
 
 byte[] assembly = await File.ReadAllBytesAsync(dll);
-byte[] modInfo = ModInfo(
+byte[] modInfo = await ModInfoAsync(
     Option("name", Path.GetFileNameWithoutExtension(dll)),
     Option("version", "0.1.0"),
     Option("description", string.Empty),
@@ -28,7 +27,7 @@ byte[] modInfo = ModInfo(
     Option("unity-version", "2021.3.45f2"),
     Option("umod-version", "0.14.3")
 );
-byte[] modules = AssemblyModules(assembly);
+byte[] modules = await AssemblyModulesAsync(assembly);
 
 using MemoryStream zip = new();
 using (ZipArchive archive = new(zip, ZipArchiveMode.Create, leaveOpen: true))
@@ -40,7 +39,7 @@ using (ZipArchive archive = new(zip, ZipArchiveMode.Create, leaveOpen: true))
     await AddAsync(
         archive,
         "sharedassets.meta",
-        BundleMeta(Option("name", Path.GetFileNameWithoutExtension(dll)))
+        await BundleMetaAsync(Option("name", Path.GetFileNameWithoutExtension(dll)))
     );
     await AddAsync(archive, "assemblymodules.dat", modules);
 }
@@ -61,7 +60,7 @@ string Option(string name, string fallback) =>
 
 static Dictionary<string, string> Parse(string[] args)
 {
-    Dictionary<string, string> parsed = new(StringComparer.OrdinalIgnoreCase);
+    Dictionary<string, string> parsed = [with(StringComparer.OrdinalIgnoreCase)];
     for (int i = 0; i + 1 < args.Length; i += 2)
     {
         if (args[i].StartsWith("--", StringComparison.Ordinal))
@@ -74,7 +73,7 @@ static Dictionary<string, string> Parse(string[] args)
 }
 
 // modinfo.dat: "UMOD", the build time as a Windows FILETIME, three format numbers, then length-prefixed strings.
-static byte[] ModInfo(
+static async Task<byte[]> ModInfoAsync(
     string name,
     string version,
     string description,
@@ -84,10 +83,10 @@ static byte[] ModInfo(
     string umodVersion
 )
 {
-    using MemoryStream stream = new();
-    using BinaryWriter writer = new(stream, Encoding.UTF8);
+    await using MemoryStream stream = new();
+    await using BinaryWriter writer = new(stream, Encoding.UTF8);
     writer.Write("UMOD"u8);
-    writer.Write(DateTime.UtcNow.ToFileTimeUtc());
+    writer.Write(TimeProvider.System.GetUtcNow().ToFileTime());
     writer.Write(3);
     writer.Write(4);
     writer.Write(3);
@@ -106,10 +105,10 @@ static byte[] ModInfo(
 }
 
 // sharedassets.meta: the bundle's root folder, then the count of asset paths and each path.
-static byte[] BundleMeta(string name)
+static async Task<byte[]> BundleMetaAsync(string name)
 {
-    using MemoryStream stream = new();
-    using BinaryWriter writer = new(stream, Encoding.UTF8);
+    await using MemoryStream stream = new();
+    await using BinaryWriter writer = new(stream, Encoding.UTF8);
     writer.Write("Assets/" + string.Concat(name.Where(char.IsLetterOrDigit)));
     writer.Write(0);
     writer.Flush();
@@ -118,7 +117,7 @@ static byte[] BundleMeta(string name)
 
 // assemblymodules.dat: the module count, then per module its name, origin, flags, a size hint from the PE
 // optional header (code plus initialized data plus headers), and the assembly bytes.
-static byte[] AssemblyModules(byte[] assembly)
+static async Task<byte[]> AssemblyModulesAsync(byte[] assembly)
 {
     int optionalHeader = BinaryPrimitives.ReadInt32LittleEndian(assembly.AsSpan(0x3C)) + 0x18;
     uint sizeHint = 0;
@@ -129,8 +128,8 @@ static byte[] AssemblyModules(byte[] assembly)
         );
     }
 
-    using MemoryStream stream = new();
-    using BinaryWriter writer = new(stream, Encoding.UTF8);
+    await using MemoryStream stream = new();
+    await using BinaryWriter writer = new(stream, Encoding.UTF8);
     writer.Write(1u);
     writer.Write($"umod-compiled-{Guid.NewGuid()}");
     writer.Write("<Unknown>");

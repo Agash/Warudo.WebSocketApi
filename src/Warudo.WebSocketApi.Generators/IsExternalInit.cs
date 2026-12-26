@@ -1,4 +1,5 @@
+// Records need this type under this name, and .NET Standard 2.0 does not have it.
+#pragma warning disable IDE0130 // The namespace is the one the compiler looks in.
 namespace System.Runtime.CompilerServices;
 
-// Records and init accessors need this type, which .NET Standard 2.0 does not define.
-internal static class IsExternalInit { }
+internal static class IsExternalInit;

@@ -6,17 +6,27 @@
     <IsPackable>false</IsPackable>
     <RootNamespace>Warudo.WebSocketApi</RootNamespace>
     <WarudoApiSide>Server</WarudoApiSide>
+    <ContinuousIntegrationBuild Condition="'$(CI)' == 'true'">true</ContinuousIntegrationBuild>
   </PropertyGroup>
 
   <ItemGroup>
     <CompilerVisibleProperty Include="WarudoApiSide" />
-    <AdditionalFiles Include="..\..\protocol\warudo-api.txt" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <AdditionalFiles Include="../../protocol/warudo-api.txt" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference
-      Include="..\Warudo.WebSocketApi.Generators\Warudo.WebSocketApi.Generators.csproj"
+      Include="../Warudo.WebSocketApi.Generators/Warudo.WebSocketApi.Generators.csproj"
       OutputItemType="Analyzer"
       ReferenceOutputAssembly="false"
       PrivateAssets="all"
     />
+  </ItemGroup>
+
+  <ItemGroup>
     <!-- Warudo ships Newtonsoft.Json 13; the plugin uses that copy, so nothing of this reference is deployed. -->
     <PackageReference Include="Newtonsoft.Json" />
   </ItemGroup>

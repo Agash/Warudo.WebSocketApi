@@ -1,71 +1,306 @@
-# The Warudo WebSocket API: JSON-RPC 2.0 methods, one per line, read by Warudo.WebSocketApi.Generators to emit
-# both the plugin's dispatcher (IWarudoApi plus routing) and Warudo.Client's typed methods.
+# The Warudo WebSocket API: JSON-RPC 2.0 over a WebSocket, with named parameters. Warudo.WebSocketApi.Generators
+# reads this table and writes both sides from it: the plugin's IWarudoApi, dispatcher and results, and
+# Warudo.Client's methods, records and events.
 #
-# method | parameters | result | summary
+# Each line at the margin declares one thing, and the indented lines below it are its fields:
 #
-# A parameter or result field is type:name, with type string, int, double, bool, json (any JSON value),
-# guid, or a list type[] of those. An optional parameter ends in ?. A result of "-" returns nothing; a
-# result with one field returns that value.
+#   protocol <number>
+#   error <name> <code> | <summary>
+#   enum <name> | <summary>                     fields: <value> | <summary>
+#   record <name> | <summary>                   fields: <type> <name> | <summary>
+#   group <prefix> <name> | <summary>           the methods <prefix>.*, and what the client calls them
+#   method <name> [-> <type>] | <summary>       fields: its parameters
+#   session <name> [-> <type>] | <summary>      a method each connection answers itself
+#   event <name> <record name> | <summary>      sent to connections subscribed to it
+#   notice <name> <record name> | <summary>     sent to connections that asked for it another way
 #
-# These are the primitives: every asset, node and blueprint, core or mod, is reachable through them.
-# Typed per-type wrappers (a camera's field of view, a prop node's inputs) are generated separately
-# from the type list scene.assetTypes and scene.nodeTypes return.
+# Types: string, int, double, bool, guid, time (Unix milliseconds), color ([r, g, b, a], 0 to 1), vector ([x, y, z, w]),
+# json (any JSON value), object (a JSON object), a record or an enum of this table, and <type>[] for a list of one.
+# <type>? may be missing or null. A method without a result answers null.
 
-api.version | | json:version | The plugin's version, its protocol version, and Warudo's.
+protocol 2
 
-scene.get | | json:scene | The opened scene: its name, assets (id, name, type id, type title, active) and blueprints (id, name, enabled).
-scene.list | | json:scenes | The saved scenes, each with its name and last modified time (Unix milliseconds).
-scene.open | string:name | - | Opens a saved scene.
-scene.save | | - | Saves the opened scene.
-scene.selection | | json:selection | The asset and blueprint selected in the editor.
-scene.assetTypes | | json:types | The asset types installed, core and mod, with their data inputs and triggers.
-scene.nodeTypes | | json:types | The node types installed, core and mod, with their data inputs, outputs and flow ports.
+error parseError -32700 | The frame is not JSON.
+error invalidRequest -32600 | The JSON is not a JSON-RPC 2.0 request.
+error methodNotFound -32601 | The plugin has no such method.
+error invalidParameters -32602 | A parameter is missing or has the wrong type or value.
+error internalError -32603 | Warudo failed to do it.
+error notFound -32001 | The asset, blueprint, node, port, type or object does not exist.
+error unauthorized -32002 | The connection is not paired, or the pairing token is wrong.
 
-plugin.list | | json:plugins | The plugins loaded: id, name, version and author.
-plugin.message | string:pluginId string:action string?:payload | - | Sends a message to a plugin, as Warudo's own plugin messages do.
+record ApiInfo | The plugin, and the Warudo it runs in.
+  string plugin | The plugin's version.
+  int protocol | The version of this protocol the plugin speaks.
+  string warudo | Warudo's version.
+  string unity | The version of Unity that Warudo runs on.
 
-asset.add | string:typeId string?:name | guid:assetId | Adds an asset of a type to the opened scene.
-asset.remove | guid:assetId | - | Removes an asset.
-asset.rename | guid:assetId string:name | - | Renames an asset.
-asset.export | guid:assetId | json:asset | An asset in Warudo's serialized form, as the editor exports it.
-asset.import | json:asset | guid:assetId | Adds an asset from its serialized form under a new id.
+session auth.pair -> ApiInfo | Pairs the connection. Until then every other method answers unauthorized.
+  string token | The pairing token, which the plugin's settings in Warudo show.
+session events.subscribe -> string[] | Subscribes the connection to events, and answers with those the plugin has.
+  string[] events | The names of the events.
+session events.unsubscribe | Ends subscriptions.
+  string[] events | The names of the events.
 
-entity.get | guid:entityId | json:entity | One asset, node or plugin: its type, data inputs with values, and triggers.
-entity.getInput | guid:entityId string:key | json:value | A data input's current value.
-entity.setInput | guid:entityId string:key json:value | - | Sets a data input, as editing it in Warudo does.
-entity.resetInput | guid:entityId string:key | - | Resets a data input to its default.
-entity.invokeTrigger | guid:entityId string:trigger | - | Invokes a trigger (a button in the asset's or node's panel).
-entity.watch | guid:entityId string[]?:keys | - | Sends entity.inputChanged when one of the data inputs changes (all of them when keys is omitted).
-entity.unwatch | guid:entityId | - | Stops watching an entity.
+group scene Scene | The opened scene and the saved ones.
 
-node.run | string:typeId json?:inputs string?:flowInput | json:outputs | Runs a node type once with the given inputs through its flow input (Enter by default) and returns its data outputs.
+record SceneInfo | The opened scene.
+  string name | Its name.
+  SceneAsset[] assets | Its assets.
+  SceneBlueprint[] blueprints | Its blueprints.
+record SceneAsset | An asset of the opened scene.
+  guid id | Its id.
+  string name | Its name.
+  string typeId | The id of its type.
+  string typeTitle | The name of its type, in Warudo's language.
+  bool active | Whether it is set up and working. A character without a model, for example, is not.
+record SceneBlueprint | A blueprint of the opened scene.
+  guid id | Its id.
+  string name | Its name.
+  bool enabled | Whether it runs.
+record SavedScene | A saved scene.
+  string name | Its name.
+  time lastModified | When it was last saved.
+record SceneSelection | What is selected in the editor.
+  guid? assetId | The asset, if one is.
+  guid? blueprintId | The blueprint, if one is.
+record AssetTypeInfo | A type of asset that is installed. An asset of the type, read with entity.get, tells its data inputs.
+  string id | Its id.
+  string title | Its name, in Warudo's language.
+  string? category | Its category, in Warudo's language.
+  bool singleton | Whether a scene can have only one.
+record NodeTypeInfo | A type of node that is installed. A node of the type, read with entity.get, tells its data inputs.
+  string id | Its id.
+  string title | Its name, in Warudo's language.
+  string? category | Its category, in Warudo's language.
 
-blueprint.export | guid:blueprintId | json:blueprint | A blueprint in Warudo's serialized form: nodes, connections and settings.
-blueprint.import | json:blueprint | guid:blueprintId | Adds a blueprint from its serialized form under a new id.
-blueprint.create | string:name | guid:blueprintId | Adds an empty blueprint.
-blueprint.remove | guid:blueprintId | - | Removes a blueprint.
-blueprint.rename | guid:blueprintId string:name | - | Renames a blueprint.
-blueprint.setEnabled | guid:blueprintId bool:enabled | - | Enables or disables a blueprint.
-blueprint.addNode | guid:blueprintId string:typeId double?:x double?:y | guid:nodeId | Adds a node of a type; set its inputs with entity.setInput.
-blueprint.removeNode | guid:blueprintId guid:nodeId | - | Removes a node and its connections.
-blueprint.connectFlow | guid:blueprintId guid:fromNode string:fromPort guid:toNode string:toPort | bool:connected | Connects a flow output to a flow input; false when it would form a cycle.
-blueprint.disconnectFlow | guid:blueprintId guid:fromNode string:fromPort guid:toNode string:toPort | - | Removes a flow connection.
-blueprint.connectData | guid:blueprintId guid:fromNode string:fromPort guid:toNode string:toPort | bool:connected | Connects a data output to a data input; false when it would form a cycle.
-blueprint.disconnectData | guid:blueprintId guid:fromNode string:fromPort guid:toNode string:toPort | - | Removes a data connection.
-blueprint.invokeFlow | guid:blueprintId guid:nodeId string?:flowInput | - | Runs a blueprint from a node's flow input (Enter by default).
-blueprint.fireEvent | string:name string[]?:texts double[]?:numbers | int:receivers | Fires every On WebSocket API Event node named name, passing the texts and numbers; returns how many received it.
+method scene.get -> SceneInfo | The opened scene with its assets and blueprints.
+method scene.list -> SavedScene[] | The saved scenes.
+method scene.open | Opens a saved scene. Changes to the opened scene that are not saved are lost.
+  string name | Its name.
+method scene.save | Saves the opened scene.
+method scene.selection -> SceneSelection | The asset and the blueprint selected in the editor.
+method scene.assetTypes -> AssetTypeInfo[] | The asset types that are installed, Warudo's own and those of mods.
+method scene.nodeTypes -> NodeTypeInfo[] | The node types that are installed, Warudo's own and those of mods.
 
-character.expressions | guid:characterId | string[]:names | The expressions a character has.
-character.activeExpressions | guid:characterId | string[]:names | The expressions a character shows now.
-character.setExpression | guid:characterId string:name bool:active bool?:transient | - | Enters or exits an expression; transient ones end when the trigger stops.
-character.exitAllExpressions | guid:characterId bool?:fade | - | Exits every expression, fading by default.
+event scene.opened SceneOpened | Another scene was opened.
+  string name | Its name.
+event scene.changed SceneChanged | What scene.get answers has changed: assets or blueprints were added, removed, renamed, or switched on or off.
+  string name | The scene's name.
 
-gameObject.hierarchy | guid:assetId int?:depth | json:hierarchy | The child objects under an asset: name, path, active, and their blend shapes and materials.
-gameObject.setActive | guid:assetId string:path bool:active | - | Shows or hides a child object by its path under the asset.
-gameObject.setBlendShape | guid:assetId string:path string:name double:weight | - | Sets a blend shape's weight (0 to 100) on a child's skinned mesh.
-gameObject.setMaterialProperty | guid:assetId string:path string:property json:value int?:materialIndex | - | Sets a material property (a number, a color as [r,g,b,a], or a vector) on a child's renderer.
+group plugin Plugins | The plugins of Warudo.
 
-ui.toast | string:header string:message string?:severity double?:seconds | - | Shows a toast in Warudo (severity success, info, warning or error).
+record PluginInfo | A plugin that is loaded.
+  string id | Its id.
+  guid entityId | Its id for the entity methods, which reach its settings.
+  string name | Its name, in Warudo's language.
+  string? version | Its version.
+  string? author | Its author.
 
-events.subscribe | string[]:events | string[]:subscribed | Subscribes this connection to event notifications (scene.changed, entity.inputChanged, blueprint.event) and returns the ones accepted.
-events.unsubscribe | string[]:events | - | Stops event notifications.
+method plugin.list -> PluginInfo[] | The plugins that are loaded.
+method plugin.message | Sends a plugin a message, as Warudo's own plugin messages do.
+  string pluginId | The plugin's id.
+  string action | The action, which the plugin defines.
+  string? payload | What goes with it.
+
+group asset Assets | The assets of the opened scene.
+
+method asset.add -> guid | Adds an asset and answers with its id.
+  string typeId | The id of its type.
+  string? name | Its name; Warudo names it when none is given.
+method asset.remove | Removes an asset.
+  guid assetId | The asset.
+method asset.rename | Renames an asset.
+  guid assetId | The asset.
+  string name | Its new name.
+method asset.export -> object | An asset in the form Warudo saves it.
+  guid assetId | The asset.
+method asset.import -> guid | Adds an asset from the form Warudo saves it, with new ids, and answers with its id.
+  object asset | The exported asset.
+
+group entity Entities | What has data inputs and triggers: assets, nodes and plugins.
+
+record EntityInfo | An asset, a node or a plugin.
+  guid id | Its id.
+  string? typeId | The id of its type.
+  string? typeTitle | The name of its type, in Warudo's language.
+  string? name | Its name.
+  EntityInput[] inputs | Its data inputs.
+  string[] triggers | The keys of its triggers.
+record EntityInput | A data input with its value.
+  string key | Its key.
+  string label | What Warudo's editor calls it.
+  string type | Its .NET type in Warudo.
+  json value | Its value in Warudo's serialized form.
+
+method entity.get -> EntityInfo | An asset, a node or a plugin, with its data inputs and triggers.
+  guid entityId | Its id.
+method entity.getInput -> json | The value of a data input, in Warudo's serialized form.
+  guid entityId | The entity.
+  string key | The data input's key.
+method entity.setInput | Sets a data input, as editing it in Warudo does.
+  guid entityId | The entity.
+  string key | The data input's key.
+  json value | The value in Warudo's serialized form.
+method entity.resetInput | Sets a data input back to its default.
+  guid entityId | The entity.
+  string key | The data input's key.
+method entity.invokeTrigger | Invokes a trigger, which is a button in Warudo's editor.
+  guid entityId | The entity.
+  string trigger | The trigger's key.
+method entity.watch | Sends this connection entity.inputChanged when a data input changes, until the scene is closed.
+  guid entityId | The entity.
+  string[]? keys | The data inputs to watch as well; all of them when none are given.
+method entity.unwatch | Ends watches of this connection.
+  guid entityId | The entity.
+  string[]? keys | The data inputs to stop watching; all of them when none are given.
+
+notice entity.inputChanged InputChanged | A data input this connection watches changed.
+  guid entityId | The entity.
+  string key | The data input's key.
+  json value | Its value in Warudo's serialized form.
+
+group node Nodes | Node types that run by themselves.
+
+method node.run -> json | Runs a node of any type once, without a blueprint, and answers with its data outputs.
+  string typeId | The id of the node's type.
+  object? inputs | Its data inputs by key, in Warudo's serialized form; the others keep their defaults.
+  string? flowInput | The flow input to run, Enter by default. A node with only data needs none.
+  double? keepSeconds | How long the node stays, up to 600 seconds. A node that is gone ends the transition it runs.
+
+group blueprint Blueprints | The blueprints of the opened scene.
+
+method blueprint.export -> object | A blueprint in the form Warudo saves it.
+  guid blueprintId | The blueprint.
+method blueprint.import -> guid | Adds a blueprint from the form Warudo saves it, with new ids, and answers with its id.
+  object blueprint | The exported blueprint.
+method blueprint.create -> guid | Adds an empty blueprint, which is on, and answers with its id.
+  string name | Its name.
+method blueprint.remove | Removes a blueprint.
+  guid blueprintId | The blueprint.
+method blueprint.rename | Renames a blueprint.
+  guid blueprintId | The blueprint.
+  string name | Its new name.
+method blueprint.setEnabled | Switches a blueprint on or off.
+  guid blueprintId | The blueprint.
+  bool enabled | Whether it runs.
+method blueprint.addNode -> guid | Adds a node to a blueprint and answers with its id.
+  guid blueprintId | The blueprint.
+  string typeId | The id of the node's type.
+  object? inputs | Its data inputs by key, in Warudo's serialized form; the others keep their defaults.
+  double? x | Where it stands, from the left.
+  double? y | Where it stands, from the top.
+method blueprint.removeNode | Removes a node and its connections.
+  guid blueprintId | The blueprint.
+  guid nodeId | The node.
+method blueprint.connectFlow -> bool | Connects a flow output to a flow input. Answers false when that would make a circle.
+  guid blueprintId | The blueprint.
+  guid fromNode | The node with the output.
+  string fromPort | The output's key.
+  guid toNode | The node with the input.
+  string toPort | The input's key.
+method blueprint.disconnectFlow | Removes a flow connection.
+  guid blueprintId | The blueprint.
+  guid fromNode | The node with the output.
+  string fromPort | The output's key.
+  guid toNode | The node with the input.
+  string toPort | The input's key.
+method blueprint.connectData -> bool | Connects a data output to a data input. Answers false when that would make a circle.
+  guid blueprintId | The blueprint.
+  guid fromNode | The node with the output.
+  string fromPort | The output's key.
+  guid toNode | The node with the input.
+  string toPort | The input's key.
+method blueprint.disconnectData | Removes a data connection.
+  guid blueprintId | The blueprint.
+  guid fromNode | The node with the output.
+  string fromPort | The output's key.
+  guid toNode | The node with the input.
+  string toPort | The input's key.
+method blueprint.invokeFlow | Runs a blueprint from a flow input of one of its nodes.
+  guid blueprintId | The blueprint.
+  guid nodeId | The node.
+  string? flowInput | The flow input's key, Enter by default.
+method blueprint.eventNames -> string[] | The names the On WebSocket API Event nodes of the enabled blueprints listen for.
+method blueprint.fireEvent -> int | Runs every On WebSocket API Event node with a name, and answers with how many there were.
+  string name | The name.
+  string[]? texts | Texts for the nodes to put out.
+  double[]? numbers | Numbers for the nodes to put out.
+
+event blueprint.event BlueprintEventSent | A Send WebSocket API Event node ran.
+  string name | The name set in the node.
+  string[] texts | The node's three texts, then its list of more texts.
+  double[] numbers | The node's three numbers, then its list of more numbers.
+
+group character Characters | The characters of the opened scene.
+
+method character.expressions -> string[] | The names of a character's expressions.
+  guid characterId | The character.
+method character.activeExpressions -> string[] | The names of the expressions a character shows.
+  guid characterId | The character.
+method character.setExpression | Turns an expression on or off. Turning one on ends the others on its layer.
+  guid characterId | The character.
+  string name | The expression's name.
+  bool active | Whether to turn it on.
+  bool? transient | Whether it ends by itself, once it has been blended in and out.
+method character.exitAllExpressions | Turns every expression off.
+  guid characterId | The character.
+  bool? fade | Whether they fade out, which they do by default.
+
+event character.expressionsChanged ExpressionsChanged | A character shows other expressions than before, whatever changed them.
+  guid characterId | The character.
+  string[] active | The names of the expressions it shows now.
+
+group gameObject GameObjects | The objects inside an asset, such as the meshes of a character.
+
+record GameObjectInfo | An object inside an asset.
+  string name | Its name.
+  string path | Its path under the asset, which the other methods take. The asset's own object has an empty one.
+  bool active | Whether it is shown.
+  string[] blendShapes | The names of its mesh's blend shapes.
+  string[] materials | The names of its materials, in order.
+  GameObjectInfo[] children | The objects inside it.
+
+method gameObject.hierarchy -> GameObjectInfo | The object of an asset, with those inside it.
+  guid assetId | The asset.
+  int? depth | How many levels to read, 8 by default.
+method gameObject.setActive | Shows or hides an object.
+  guid assetId | The asset.
+  string path | The object's path under the asset.
+  bool active | Whether to show it.
+method gameObject.setBlendShape | Sets a blend shape of an object's mesh. Tracking and expressions of a character may set it again.
+  guid assetId | The asset.
+  string path | The object's path under the asset.
+  string name | The blend shape's name.
+  double weight | Its weight, from 0 to 100.
+method gameObject.setMaterialNumber | Sets a number of a material.
+  guid assetId | The asset.
+  string path | The object's path under the asset.
+  string property | The property's name in the shader, such as _Metallic.
+  double value | The number.
+  int? materialIndex | Which of the object's materials, the first by default.
+method gameObject.setMaterialColor | Sets a color of a material.
+  guid assetId | The asset.
+  string path | The object's path under the asset.
+  string property | The property's name in the shader, such as _BaseColor.
+  color value | The color.
+  int? materialIndex | Which of the object's materials, the first by default.
+method gameObject.setMaterialVector | Sets a vector of a material.
+  guid assetId | The asset.
+  string path | The object's path under the asset.
+  string property | The property's name in the shader.
+  vector value | The vector.
+  int? materialIndex | Which of the object's materials, the first by default.
+
+group ui Ui | Warudo's editor.
+
+enum ToastSeverity | How a toast looks.
+  info | Something to know.
+  success | Something worked.
+  warning | Something needs attention.
+  error | Something failed.
+
+method ui.toast | Shows a toast in Warudo.
+  string header | Its heading.
+  string message | Its text.
+  ToastSeverity? severity | How it looks, info by default.
+  double? seconds | How long it stays, 5 seconds by default.

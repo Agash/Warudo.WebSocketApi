@@ -4,11 +4,11 @@
 .PARAMETER WarudoRoot
     Warudo's install folder; defaults to the Steam library location.
 .PARAMETER Install
-    Also copies the mod into Warudo's plugin folder, where Warudo loads it while running.
+    Also copies the mod into Warudo's plugin folder, where Warudo finds it when it starts.
 #>
 param(
     [string]$WarudoRoot = 'C:\Program Files (x86)\Steam\steamapps\common\Warudo',
-    [string]$Version = '0.1.0',
+    [string]$Version = '0.2.0',
     [switch]$Install
 )
 

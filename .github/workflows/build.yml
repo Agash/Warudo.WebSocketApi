@@ -117,7 +117,8 @@ jobs:
       if: (github.event_name == 'push' && github.ref == 'refs/heads/main') || github.event_name == 'release' || github.event_name == 'workflow_dispatch'
       run: |
         $expected = @(
-          'Warudo.Client'
+          'Warudo.Client',
+          'Warudo.Client.DependencyInjection'
         )
         $packed = Get-ChildItem "${{ env.NuGetDirectory }}" -Filter *.nupkg |
           ForEach-Object { $_.Name -replace '\.\d+.*\.nupkg$', '' }

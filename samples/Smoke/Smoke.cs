@@ -1,138 +1,137 @@
 #:project ../../src/Warudo.Client/Warudo.Client.csproj
 #:property GenerateDocumentationFile=false
-using System.Text.Json;
+using System.Collections.Immutable;
+using System.Text.Json.Nodes;
 using Warudo.Client;
+using Warudo.Client.Assets;
+using Warudo.Client.Nodes;
+using Warudo.Client.Values;
 
-// Exercises a running Warudo with the WebSocket API plugin: pass the pairing token from the plugin's settings.
-string token =
-    args.Length > 0
-        ? args[0]
-        : Environment.GetEnvironmentVariable("WARUDO_API_TOKEN") ?? string.Empty;
-await using WarudoClient client = new(new WarudoClientOptions { Token = token });
-await client.ConnectAsync();
-
-Console.WriteLine($"version: {await client.ApiVersionAsync()}");
-JsonElement scene = await client.SceneGetAsync();
-Console.WriteLine(
-    $"scene: {scene.GetProperty("name")}, {scene.GetProperty("assets").GetArrayLength()} assets, {scene.GetProperty("blueprints").GetArrayLength()} blueprints"
-);
-Console.WriteLine($"saved scenes: {(await client.SceneListAsync()).GetArrayLength()}");
-Console.WriteLine(
-    $"node types: {(await client.SceneNodeTypesAsync()).ToString().Length} chars, asset types: {(await client.SceneAssetTypesAsync()).ToString().Length} chars"
-);
-
-foreach (JsonElement asset in scene.GetProperty("assets").EnumerateArray())
-{
-    Guid id = Guid.Parse(asset.GetProperty("id").GetString()!);
-    JsonElement entity = await client.EntityGetAsync(id);
-    Console.WriteLine(
-        $"  {asset.GetProperty("typeTitle")} '{asset.GetProperty("name")}': {entity.GetProperty("inputs").EnumerateObject().Count()} inputs"
-    );
-    if (asset.GetProperty("typeTitle").GetString() == "CHARACTER")
+// Tries the API with a running Warudo, and puts back what it changes. Pass the pairing token from the plugin's settings.
+await using WarudoClient warudo = new(
+    new()
     {
-        Console.WriteLine(
-            $"    expressions: {string.Join(", ", await client.CharacterExpressionsAsync(id))}"
+        Token = args is [string token]
+            ? token
+            : Environment.GetEnvironmentVariable("WARUDO_API_TOKEN") ?? string.Empty,
+    }
+);
+TaskCompletionSource<InputChangedEventArgs> inputChanged = new();
+TaskCompletionSource<ExpressionsChangedEventArgs> expressionsChanged = new();
+TaskCompletionSource sceneChanged = new();
+warudo.InputChanged += (_, e) => inputChanged.TrySetResult(e);
+warudo.ExpressionsChanged += (_, e) => expressionsChanged.TrySetResult(e);
+warudo.SceneChanged += (_, _) => sceneChanged.TrySetResult();
+await warudo.ConnectAsync();
+Console.WriteLine($"{warudo.Server}");
+
+SceneInfo scene = await warudo.Scene.GetAsync();
+Console.WriteLine(
+    $"Scene {scene.Name}: {scene.Assets.Length} assets, {scene.Blueprints.Length} blueprints"
+);
+Console.WriteLine($"Saved scenes: {(await warudo.Scene.ListAsync()).Length}");
+Console.WriteLine(
+    $"Types: {(await warudo.Scene.AssetTypesAsync()).Length} of assets, {(await warudo.Scene.NodeTypesAsync()).Length} of nodes"
+);
+Console.WriteLine($"Plugins: {(await warudo.Plugins.ListAsync()).Length}");
+foreach (SceneAsset asset in scene.Assets)
+{
+    EntityInfo entity = await warudo.Entities.GetAsync(asset.Id);
+    Console.WriteLine($"  {asset.TypeTitle} {asset.Name}: {entity.Inputs.Length} data inputs");
+}
+
+if (await CameraAsset.FindAsync(warudo) is [CameraAsset camera, ..])
+{
+    double before = await camera.FieldOfView.GetAsync();
+    await camera.FieldOfView.WatchAsync();
+    await camera.FieldOfView.SetAsync(before + 5);
+    InputChangedEventArgs change = await inputChanged.Task.WaitAsync(TimeSpan.FromSeconds(5));
+    Console.WriteLine(
+        $"Field of view: {before}, set to {await camera.FieldOfView.GetAsync()}, the event said {change.Value}"
+    );
+    await camera.FieldOfView.UnwatchAsync();
+    await camera.FieldOfView.SetAsync(before);
+    Console.WriteLine($"Control mode: {await camera.ControlMode.GetAsync()}");
+    Console.WriteLine($"Looks at: {await camera.FocusCharacter.GetAsync()}");
+    Console.WriteLine($"Stands at: {await camera.Transform.GetAsync()}");
+}
+
+if (await CharacterAsset.FindAsync(warudo) is [CharacterAsset character, ..])
+{
+    ImmutableArray<string> expressions = await warudo.Characters.ExpressionsAsync(character.Id);
+    Console.WriteLine($"Expressions: {string.Join(", ", expressions)}");
+    if (expressions is [string expression, ..])
+    {
+        await warudo.Characters.SetExpressionAsync(character.Id, expression, active: true);
+        ExpressionsChangedEventArgs shown = await expressionsChanged.Task.WaitAsync(
+            TimeSpan.FromSeconds(5)
         );
-        Console.WriteLine(
-            $"    active: {string.Join(", ", await client.CharacterActiveExpressionsAsync(id))}"
-        );
-        JsonElement tree = await client.GameObjectHierarchyAsync(id, 2);
-        Console.WriteLine(
-            $"    children: {(tree.TryGetProperty("children", out JsonElement c) ? c.GetArrayLength() : 0)}"
-        );
+        Console.WriteLine($"Now shows: {string.Join(", ", shown.Active)}");
+        await warudo.Characters.ExitAllExpressionsAsync(character.Id);
     }
 
-    if (asset.GetProperty("typeTitle").GetString() == "CAMERA")
+    GameObjectInfo root = await warudo.GameObjects.HierarchyAsync(character.Id);
+    Console.WriteLine($"Objects in the character: {WithChildren(root).Count()}");
+    if (WithChildren(root).SelectMany(o => o.BlendShapes).FirstOrDefault() is { } blendShape)
     {
-        JsonElement fov = await client.EntityGetInputAsync(id, "FieldOfView");
-        TaskCompletionSource<WarudoEventArgs> changed = new(
-            TaskCreationOptions.RunContinuationsAsynchronously
-        );
-        client.EventReceived += (_, e) =>
+        GetCharacterBlendShapeNode read = new() { Character = character, BlendShape = blendShape };
+        double weight = (await read.RunAsync(warudo)).OutputValue;
+        _ = await new OverrideCharacterBlendShapesNode
         {
-            if (e.Name == "entity.inputChanged")
-                changed.TrySetResult(e);
-        };
-        await client.EventsSubscribeAsync(["entity.inputChanged"]);
-        await client.EntityWatchAsync(id, ["FieldOfView"]);
-        await client.EntitySetInputAsync(
-            id,
-            "FieldOfView",
-            System.Text.Json.Nodes.JsonValue.Create(fov.GetDouble() + 5)
-        );
-        WarudoEventArgs e = await changed.Task.WaitAsync(TimeSpan.FromSeconds(5));
+            Character = character,
+            BlendShapes = ImmutableDictionary<string, double>.Empty.Add(blendShape, 0.5),
+        }.RunAsync(warudo);
+        await Task.Delay(TimeSpan.FromSeconds(1));
         Console.WriteLine(
-            $"    FieldOfView {fov} -> {await client.EntityGetInputAsync(id, "FieldOfView")}, event {e.Data.GetProperty("key")}={e.Data.GetProperty("value")}"
+            $"Blend shape {blendShape}: {weight}, overridden {(await read.RunAsync(warudo)).OutputValue}"
         );
-        await client.EntityUnwatchAsync(id);
-        await client.EntitySetInputAsync(
-            id,
-            "FieldOfView",
-            System.Text.Json.Nodes.JsonValue.Create(fov.GetDouble())
+        _ = await new ResetOverrideCharacterBlendShapesNode { Character = character }.RunAsync(
+            warudo
         );
     }
 }
 
-Guid blueprint = await client.BlueprintCreateAsync("WebSocket API smoke");
-JsonElement exported = await client.BlueprintExportAsync(blueprint);
-Guid copy = await client.BlueprintImportAsync(
-    System.Text.Json.Nodes.JsonNode.Parse(exported.GetRawText())!
+Guid blueprint = await warudo.Blueprints.CreateAsync("WebSocket API smoke");
+await sceneChanged.Task.WaitAsync(TimeSpan.FromSeconds(5));
+Guid first = await new ShowToastNode { Header = "First" }.AddToBlueprintAsync(warudo, blueprint);
+Guid second = await new ShowToastNode { Header = "Second" }.AddToBlueprintAsync(
+    warudo,
+    blueprint,
+    400
 );
+bool isConnected = await warudo.Blueprints.ConnectFlowAsync(
+    blueprint,
+    first,
+    "Exit",
+    second,
+    ShowToastNode.FlowInputs.Enter
+);
+JsonObject exported = await warudo.Blueprints.ExportAsync(blueprint);
+Guid copy = await warudo.Blueprints.ImportAsync(exported);
+Console.WriteLine($"Blueprint {blueprint}, nodes connected: {isConnected}, copy {copy}");
+await warudo.Blueprints.RemoveAsync(copy);
+await warudo.Blueprints.RemoveAsync(blueprint);
 Console.WriteLine(
-    $"fireEvent receivers: {await client.BlueprintFireEventAsync("smoke", ["hello"], [1])}"
-);
-Console.WriteLine($"blueprint created {blueprint}, imported copy {copy}");
-await client.BlueprintRemoveAsync(copy);
-await client.BlueprintRemoveAsync(blueprint);
-await client.UiToastAsync("WebSocket API", "Smoke test passed", "success");
-Console.WriteLine("ok");
-
-// The generated typed layer.
-Warudo.Client.Assets.CameraAsset camera = new(
-    client,
-    Guid.Parse(
-        scene
-            .GetProperty("assets")
-            .EnumerateArray()
-            .First(a => a.GetProperty("typeTitle").GetString() == "CAMERA")
-            .GetProperty("id")
-            .GetString()!
-    )
-);
-double fieldOfView = await camera.GetFieldOfViewAsync();
-Warudo.Client.Assets.CameraAsset.CameraControlMode mode = await camera.GetControlModeAsync();
-Guid? focus = await camera.GetFocusCharacterAsync();
-await camera.SetFocusCharacterAsync(focus);
-Console.WriteLine(
-    $"typed camera: FieldOfView {fieldOfView}, ControlMode {mode}, FocusCharacter {focus} (set back {await camera.GetFocusCharacterAsync() == focus})"
+    $"Blueprint events: {string.Join(", ", await warudo.Blueprints.EventNamesAsync())}"
 );
 
-Warudo.Client.Nodes.BooleanEqualNode.Outputs equal = await new Warudo.Client.Nodes.BooleanEqualNode
+StringContainsNode.Outputs contains = await new StringContainsNode
 {
-    A = true,
-    B = true,
-}.RunAsync(client);
-Console.WriteLine($"typed data node: true == true is {equal.Result}");
-Warudo.Client.Nodes.StringContainsNode.Outputs contains =
-    await new Warudo.Client.Nodes.StringContainsNode
-    {
-        A = "Hello Warudo",
-        B = "warudo",
-        IgnoreCase = true,
-    }.RunAsync(client);
-Console.WriteLine($"typed string node: contains is {contains.Result}");
-await new Warudo.Client.Nodes.ShowToastNode
+    A = "Hello Warudo",
+    B = "warudo",
+    IgnoreCase = true,
+}.RunAsync(warudo);
+Console.WriteLine($"String Contains: {contains.Result}");
+PropAsset prop = await PropAsset.AddAsync(warudo, "WebSocket API smoke");
+Console.WriteLine($"Prop {prop.Id}, enabled: {await prop.Enabled.GetAsync()}");
+await prop.RemoveAsync();
+_ = await new ShowToastNode
 {
     Header = "WebSocket API",
-    Caption = "Typed node run",
-    Severity = Warudo.Client.Nodes.ShowToastNode.ToastSeverity.Success,
-}.RunAsync(client);
-Console.WriteLine("typed flow node: ran Show Toast");
+    Caption = "Everything works",
+    Severity = ServerToastSeverity.Success,
+}.RunAsync(warudo);
+Console.WriteLine("Everything works");
 
-Warudo.Client.Assets.PropAsset prop = await Warudo.Client.Assets.PropAsset.AddAsync(
-    client,
-    "WebSocket API smoke prop"
-);
-Console.WriteLine($"typed asset add: {prop.Id}, enabled {await prop.GetEnabledAsync()}");
-await prop.RemoveAsync();
-Console.WriteLine("typed ok");
+static IEnumerable<GameObjectInfo> WithChildren(GameObjectInfo item) =>
+    [item, .. item.Children.SelectMany(WithChildren)];
