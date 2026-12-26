@@ -30,8 +30,19 @@ asset	MusicPlayerAsset	923ad35f-036c-4fc5-8fb1-b7bb1f8ba3ad	Music Player	Audio
 	input	LyricsPosition	enum:MusicPlayerLyricsPositionType	Position
 	input	PositionOffset	vector2	Position Offset
 	input	LineFadeDuration	number	Line Fade Duration
+	input	PlaybackEnabled	bool	
+	input	PlaybackSeekInRealtime	bool	
+	input	PlaybackIsPlaying	bool	
+	input	PlaybackCurrentTime	number	
+	input	PlaybackLength	number	
+	input	PlaybackSeeker	number	
+	input	PlaybackVolume	number	
+	input	PlaybackLoop	bool	
 	trigger	OpenMusicFolder	Open Music Folder
 	trigger	SearchOnlineLyrics	Search Online Lyrics
+	trigger	PlaybackPlay	
+	trigger	PlaybackPause	
+	trigger	PlaybackStop	
 asset	ChingmuAvatarReceiverAsset	f6389625-2154-404d-8c31-3dc3cb25d8ec	Chingmu Avatar Receiver	Motion Capture
 	input	Character	asset:CharacterAsset	Character
 	input	ShowCharacterDaemon	bool	
@@ -64,8 +75,14 @@ asset	ChingmuAvatarReceiverAsset	f6389625-2154-404d-8c31-3dc3cb25d8ec	Chingmu Av
 	input	ConvertToVRMEyeBlendShapes	bool	Convert ARKit Look BlendShapes To VRM
 	input	ClampAllBlendShapes	bool	Clamp All BlendShapes
 	input	ObjectID	int	Object ID
+	input	PendulumPhysicsEnabled	bool	Enabled
+	input	PendulumPhysicsIntensity	number	Pendulum Physics Intensity
+	input	PendulumPhysics	data:PendulumPhysicsMixinPendulumPhysicsData[]	Pendulum Physics Settings
 	trigger	TriggerCalibrate	Calibrate
 	trigger	ConfigureBlendShapeMapping	Configure BlendShapes Mapping
+	trigger	SavePendulumPhysicsProfile	Save Pendulum Physics Profile
+	trigger	LoadPendulumPhysicsProfile	Load Pendulum Physics Profile
+	trigger	OpenPendulumPhysicsProfilesFolder	Open Pendulum Physics Profiles Folder
 asset	ChingmuAvatarRigidbodyReceiverAsset	fc4d2626-7ee8-4c4e-bd17-a95064587a6a	Chingmu Avatar Rigidbody Receiver	Motion Capture
 	input	Enabled	bool	Enabled
 	input	Transform	data:TransformData	Transform
@@ -129,8 +146,14 @@ asset	KekkaiTrackerAsset	c4f20105-ca96-490d-97d0-adf30713e18c	Kekkai Tracker	Mot
 	input	Device	string	Device
 	input	EnableFaceTracking	bool	Enabled
 	input	EnablePoseTracking	bool	Enabled
+	input	PendulumPhysicsEnabled	bool	Enabled
+	input	PendulumPhysicsIntensity	number	Pendulum Physics Intensity
+	input	PendulumPhysics	data:PendulumPhysicsMixinPendulumPhysicsData[]	Pendulum Physics Settings
 	trigger	TriggerCalibrate	Calibrate
 	trigger	ConfigureBlendShapeMapping	Configure BlendShapes Mapping
+	trigger	SavePendulumPhysicsProfile	Save Pendulum Physics Profile
+	trigger	LoadPendulumPhysicsProfile	Load Pendulum Physics Profile
+	trigger	OpenPendulumPhysicsProfilesFolder	Open Pendulum Physics Profiles Folder
 asset	LatticeAsset	dc6bccfa-cb41-4896-9750-f4c92aa11430	Lattice Deformer	
 	input	Enabled	bool	Enabled
 	input	Transform	data:TransformData	Transform
@@ -139,6 +162,16 @@ asset	LatticeAsset	dc6bccfa-cb41-4896-9750-f4c92aa11430	Lattice Deformer
 	input	HighQuality	bool	High Quality
 	input	Global	bool	Global
 	input	BlendShapes	data:LatticeBlendShapeData[]	BlendShape List
+	input	Parent	asset:GameObjectAsset	Attach To
+	input	AttachType	enum:AttachType	Attach Type
+	input	AttachToBone	enum:HumanBodyBones	Attach To Bone
+	input	AttachToTransform	string	Attach To Transform Path
+	input	UseElasticity	bool	Use Elasticity
+	input	StartElasticityDistance	number	Start Elasticity Distance
+	input	StopElasticityDistance	number	Stop Elasticity Distance
+	input	ElasticityStiffness	number	Elasticity Stiffness
+	input	ElasticityDamping	number	Elasticity Damping
+	input	ElasticityMaxSpeed	number	Elasticity Max Speed
 asset	LeapMotionTrackerAsset	6bb77a41-2b93-4b01-820d-48685a18cf8f	Leap Motion Tracker	Motion Capture
 	input	Character	asset:CharacterAsset	Character
 	input	ShowCharacterDaemon	bool	
@@ -186,8 +219,14 @@ asset	LeapMotionTrackerAsset	6bb77a41-2b93-4b01-820d-48685a18cf8f	Leap Motion Tr
 	input	GlobalFingerRotationOffsetOverride	bool	
 	input	GlobalFingerRotationOffset	vector3	Global Finger Rotation Offset
 	input	InternalGlobalFingerRotationOffset	vector3	
+	input	PendulumPhysicsEnabled	bool	Enabled
+	input	PendulumPhysicsIntensity	number	Pendulum Physics Intensity
+	input	PendulumPhysics	data:PendulumPhysicsMixinPendulumPhysicsData[]	Pendulum Physics Settings
 	trigger	TriggerCalibrate	Calibrate
 	trigger	ConfigureBlendShapeMapping	Configure BlendShapes Mapping
+	trigger	SavePendulumPhysicsProfile	Save Pendulum Physics Profile
+	trigger	LoadPendulumPhysicsProfile	Load Pendulum Physics Profile
+	trigger	OpenPendulumPhysicsProfilesFolder	Open Pendulum Physics Profiles Folder
 asset	MMDPlayerAsset	6918894d-b70e-460a-9de6-b4958bae761e	MMD Player	MikuMikuDance
 	input	Character	asset:CharacterAsset	Character
 	input	ShowCharacterDaemon	bool	
@@ -204,9 +243,20 @@ asset	MMDPlayerAsset	6918894d-b70e-460a-9de6-b4958bae761e	MMD Player	MikuMikuDan
 	input	MusicOffset	number	Music Offset
 	input	FPS	int	FPS
 	input	ManualPlayback	bool	Manual Playback
+	input	PlaybackEnabled	bool	
+	input	PlaybackSeekInRealtime	bool	
+	input	PlaybackIsPlaying	bool	
+	input	PlaybackCurrentTime	number	
+	input	PlaybackLength	number	
+	input	PlaybackSeeker	number	
+	input	PlaybackVolume	number	
+	input	PlaybackLoop	bool	
 	trigger	OpenMMDFolder	Open MMD Folder
 	trigger	OpenMMDFolder2	Open MMD Folder
 	trigger	OpenMusicFolder	Open Music Folder
+	trigger	PlaybackPlay	
+	trigger	PlaybackPause	
+	trigger	PlaybackStop	
 asset	MediaPipeTrackerAsset	e3beded4-4cf2-43c4-bc8a-80be02d8d823	MediaPipe Tracker	Motion Capture
 	input	Character	asset:CharacterAsset	Character
 	input	ShowCharacterDaemon	bool	
@@ -264,9 +314,15 @@ asset	MediaPipeTrackerAsset	e3beded4-4cf2-43c4-bc8a-80be02d8d823	MediaPipe Track
 	input	FingerDistalBoneRotationIntensity	number	Finger Distal Bone Rotation Intensity
 	input	LimitFingerBoneRotations	bool	Limit Finger Intermediate / Distal Bone Rotations
 	input	ShoulderRotationWeight	number	Shoulder Rotation Weight
+	input	PendulumPhysicsEnabled	bool	Enabled
+	input	PendulumPhysicsIntensity	number	Pendulum Physics Intensity
+	input	PendulumPhysics	data:PendulumPhysicsMixinPendulumPhysicsData[]	Pendulum Physics Settings
 	trigger	TriggerCalibrate	Calibrate
 	trigger	ConfigureBlendShapeMapping	Configure BlendShapes Mapping
 	trigger	CalibrateHandTracking	Calibrate Hand Tracking
+	trigger	SavePendulumPhysicsProfile	Save Pendulum Physics Profile
+	trigger	LoadPendulumPhysicsProfile	Load Pendulum Physics Profile
+	trigger	OpenPendulumPhysicsProfilesFolder	Open Pendulum Physics Profiles Folder
 asset	MocopiReceiverAsset	025abe9d-2d5c-4ef9-a92f-ce0d64e52cf9	Mocopi Receiver	Motion Capture
 	input	Character	asset:CharacterAsset	Character
 	input	ShowCharacterDaemon	bool	
@@ -300,14 +356,31 @@ asset	MocopiReceiverAsset	025abe9d-2d5c-4ef9-a92f-ce0d64e52cf9	Mocopi Receiver	M
 	input	ClampAllBlendShapes	bool	Clamp All BlendShapes
 	input	Port	int	Port
 	input	MotionBuffering	bool	Motion Buffering
+	input	PendulumPhysicsEnabled	bool	Enabled
+	input	PendulumPhysicsIntensity	number	Pendulum Physics Intensity
+	input	PendulumPhysics	data:PendulumPhysicsMixinPendulumPhysicsData[]	Pendulum Physics Settings
 	trigger	TriggerCalibrate	Calibrate
 	trigger	ConfigureBlendShapeMapping	Configure BlendShapes Mapping
+	trigger	SavePendulumPhysicsProfile	Save Pendulum Physics Profile
+	trigger	LoadPendulumPhysicsProfile	Load Pendulum Physics Profile
+	trigger	OpenPendulumPhysicsProfilesFolder	Open Pendulum Physics Profiles Folder
 asset	MotionPlayerAsset	3c4f2d1e-8c95-4ed0-b66c-015d477d1953	Motion Player	
 	input	Enabled	bool	Enabled
 	input	MotionSources	string[]	Motion Sources
 	input	PlaybackData	data:MotionPlayerMotionSourcePlaybackData[]	Motion Sources
+	input	PlaybackEnabled	bool	
+	input	PlaybackSeekInRealtime	bool	
+	input	PlaybackIsPlaying	bool	
+	input	PlaybackCurrentTime	number	
+	input	PlaybackLength	number	
+	input	PlaybackSeeker	number	
+	input	PlaybackVolume	number	
+	input	PlaybackLoop	bool	
 	trigger	OpenMotionsFolder	Open Motions Folder
 	trigger	ExportToUnityAnimation	Export To Unity Animation (.anim)
+	trigger	PlaybackPlay	
+	trigger	PlaybackPause	
+	trigger	PlaybackStop	
 asset	MotionRecorderAsset	ecefa244-123e-4097-ba4a-96146d23982f	Motion Recorder	
 	input	Character	asset:CharacterAsset	Character
 	input	Characters	asset:CharacterAsset[]	Characters
@@ -364,8 +437,14 @@ asset	MotionBuilderReceiverAsset	290b59b7-fcee-4f66-b568-841e71f243aa	MotionBuil
 	input	ConvertToVRMEyeBlendShapes	bool	Convert ARKit Look BlendShapes To VRM
 	input	ClampAllBlendShapes	bool	Clamp All BlendShapes
 	input	MotionBuilderCharacterName	string	MotionBuilder Character Name
+	input	PendulumPhysicsEnabled	bool	Enabled
+	input	PendulumPhysicsIntensity	number	Pendulum Physics Intensity
+	input	PendulumPhysics	data:PendulumPhysicsMixinPendulumPhysicsData[]	Pendulum Physics Settings
 	trigger	TriggerCalibrate	Calibrate
 	trigger	ConfigureBlendShapeMapping	Configure BlendShapes Mapping
+	trigger	SavePendulumPhysicsProfile	Save Pendulum Physics Profile
+	trigger	LoadPendulumPhysicsProfile	Load Pendulum Physics Profile
+	trigger	OpenPendulumPhysicsProfilesFolder	Open Pendulum Physics Profiles Folder
 asset	NiloToonCharacterControllerAsset	4021eb17-08cc-4337-83f3-db192ad296ae	NiloToon Character Rendering Controller	NiloToon
 	input	Character	asset:CharacterAsset	
 	input	Renderers	data:NiloToonCharacterControllerRendererData[]	
@@ -719,8 +798,14 @@ asset	NoitomAxisReceiverAsset	ceff8eae-97ff-4379-a39e-c7ae58482213	Noitom Axis R
 	input	ActorID	int	Actor ID
 	input	SkeletonType	enum:SkeletonType	Skeleton Type
 	input	MotionUpdateMethod	enum:MotionUpdateMethod	Motion Update Method
+	input	PendulumPhysicsEnabled	bool	Enabled
+	input	PendulumPhysicsIntensity	number	Pendulum Physics Intensity
+	input	PendulumPhysics	data:PendulumPhysicsMixinPendulumPhysicsData[]	Pendulum Physics Settings
 	trigger	TriggerCalibrate	Calibrate
 	trigger	ConfigureBlendShapeMapping	Configure BlendShapes Mapping
+	trigger	SavePendulumPhysicsProfile	Save Pendulum Physics Profile
+	trigger	LoadPendulumPhysicsProfile	Load Pendulum Physics Profile
+	trigger	OpenPendulumPhysicsProfilesFolder	Open Pendulum Physics Profiles Folder
 asset	OnboardingAssistantAsset	778ab65f-8e11-44f1-ad85-28b7a12429f1	Onboarding Assistant	
 	trigger	OnboardingBasicSetup	
 	trigger	OnboardingStreamSetup	
@@ -765,8 +850,14 @@ asset	OpenSeeFaceTrackerAsset	78703068-4624-4f38-b0cd-a1ef519c2d55	OpenSeeFace T
 	input	MouthOpenSensitivity	number	Mouth Open Sensitivity
 	input	MouthFunnelSensitivity	number	Mouth Funnel Sensitivity
 	input	MouthSmileSensitivity	number	Mouth Smile Sensitivity
+	input	PendulumPhysicsEnabled	bool	Enabled
+	input	PendulumPhysicsIntensity	number	Pendulum Physics Intensity
+	input	PendulumPhysics	data:PendulumPhysicsMixinPendulumPhysicsData[]	Pendulum Physics Settings
 	trigger	TriggerCalibrate	Calibrate
 	trigger	ConfigureBlendShapeMapping	Configure BlendShapes Mapping
+	trigger	SavePendulumPhysicsProfile	Save Pendulum Physics Profile
+	trigger	LoadPendulumPhysicsProfile	Load Pendulum Physics Profile
+	trigger	OpenPendulumPhysicsProfilesFolder	Open Pendulum Physics Profiles Folder
 asset	OptiTrackPropReceiverAsset	b201c629-ed01-421b-b906-6395217d58e6	OptiTrack Rigid Body Receiver	Motion Capture
 	input	Enabled	bool	Enabled
 	input	Transform	data:TransformData	Transform
@@ -805,8 +896,14 @@ asset	OptiTrackReceiverAsset	74b2fec4-20d7-4028-8744-9988dea9047f	OptiTrack Skel
 	input	ConvertToVRMEyeBlendShapes	bool	Convert ARKit Look BlendShapes To VRM
 	input	ClampAllBlendShapes	bool	Clamp All BlendShapes
 	input	CharacterName	string	OptiTrack Skeleton Name
+	input	PendulumPhysicsEnabled	bool	Enabled
+	input	PendulumPhysicsIntensity	number	Pendulum Physics Intensity
+	input	PendulumPhysics	data:PendulumPhysicsMixinPendulumPhysicsData[]	Pendulum Physics Settings
 	trigger	TriggerCalibrate	Calibrate
 	trigger	ConfigureBlendShapeMapping	Configure BlendShapes Mapping
+	trigger	SavePendulumPhysicsProfile	Save Pendulum Physics Profile
+	trigger	LoadPendulumPhysicsProfile	Load Pendulum Physics Profile
+	trigger	OpenPendulumPhysicsProfilesFolder	Open Pendulum Physics Profiles Folder
 asset	PotaToonCharacterControllerAsset	8950a416-9648-4e81-9159-4d9d6c7a0dee	PotaToon Character Controller	PotaToon
 	input	Character	asset:CharacterAsset	
 	input	Materials	data:PotaToonCharacterControllerMaterialData[]	
@@ -878,8 +975,14 @@ asset	RhyLiveReceiverAsset	d2a5d113-91b9-4840-94d1-06326e7dd93e	RhyLive Receiver
 	input	Port	int	Port
 	input	WiredConnection	bool	Wired Connection
 	input	SpineMovementIntensity	number	Body Movement Intensity
+	input	PendulumPhysicsEnabled	bool	Enabled
+	input	PendulumPhysicsIntensity	number	Pendulum Physics Intensity
+	input	PendulumPhysics	data:PendulumPhysicsMixinPendulumPhysicsData[]	Pendulum Physics Settings
 	trigger	TriggerCalibrate	Calibrate
 	trigger	ConfigureBlendShapeMapping	Configure BlendShapes Mapping
+	trigger	SavePendulumPhysicsProfile	Save Pendulum Physics Profile
+	trigger	LoadPendulumPhysicsProfile	Load Pendulum Physics Profile
+	trigger	OpenPendulumPhysicsProfilesFolder	Open Pendulum Physics Profiles Folder
 asset	RokokoReceiverAsset	72502ced-da0f-4562-b9e0-6fa179713ef4	Rokoko Receiver	Motion Capture
 	input	Character	asset:CharacterAsset	Character
 	input	ShowCharacterDaemon	bool	
@@ -913,8 +1016,14 @@ asset	RokokoReceiverAsset	72502ced-da0f-4562-b9e0-6fa179713ef4	Rokoko Receiver	M
 	input	ClampAllBlendShapes	bool	Clamp All BlendShapes
 	input	ProfileName	string	Profile Name
 	input	AdjustHipHeightBasedOnStudioActor	bool	Adjust Hip Height Based On Studio Actor
+	input	PendulumPhysicsEnabled	bool	Enabled
+	input	PendulumPhysicsIntensity	number	Pendulum Physics Intensity
+	input	PendulumPhysics	data:PendulumPhysicsMixinPendulumPhysicsData[]	Pendulum Physics Settings
 	trigger	TriggerCalibrate	Calibrate
 	trigger	ConfigureBlendShapeMapping	Configure BlendShapes Mapping
+	trigger	SavePendulumPhysicsProfile	Save Pendulum Physics Profile
+	trigger	LoadPendulumPhysicsProfile	Load Pendulum Physics Profile
+	trigger	OpenPendulumPhysicsProfilesFolder	Open Pendulum Physics Profiles Folder
 asset	DirectorAsset	0577b518-d52b-489c-88b1-1450c4382b78	Director	Cinematography
 	input	Camera	asset:CameraAsset	Camera
 	input	Enabled	bool	Enabled
@@ -925,6 +1034,13 @@ asset	DirectorAsset	0577b518-d52b-489c-88b1-1450c4382b78	Director	Cinematography
 	input	AutoSwitching	data:DirectorAutoSwitchingData	Auto Switching
 	input	VirtualCameras	data:VirtualCameraData[]	Virtual Cameras
 	input	GlobalOffsets	data:GlobalOffsetsData	Global Offsets
+	input	UseSwitcher	bool	Use Switcher
+	input	GridSize	int	Grid Size
+	input	Downsampling	int	Downsampling
+	input	UpdateRate	int	Update Rate
+	input	DoNotRestartCameraAnimationOnLive	bool	Do Not Restart Camera Animation On Live
+	input	UseSwitcherHotkeys	bool	Use Switcher Hotkeys
+	input	CurrentPage	int	
 asset	PostProcessingVolumeAsset	8a3b862c-371f-4377-93bd-671c9a75baea	Post Processing Volume	Environment
 	input	Enabled	bool	Enabled
 	input	Transform	data:TransformData	Transform
@@ -1123,8 +1239,14 @@ asset	VMCReceiverAsset	78fac3fd-88f9-492d-96de-4bd6605cdf43	VMC Receiver	Motion 
 	input	ConvertToVRMEyeBlendShapes	bool	Convert ARKit Look BlendShapes To VRM
 	input	ClampAllBlendShapes	bool	Clamp All BlendShapes
 	input	Port	int	Port
+	input	PendulumPhysicsEnabled	bool	Enabled
+	input	PendulumPhysicsIntensity	number	Pendulum Physics Intensity
+	input	PendulumPhysics	data:PendulumPhysicsMixinPendulumPhysicsData[]	Pendulum Physics Settings
 	trigger	TriggerCalibrate	Calibrate
 	trigger	ConfigureBlendShapeMapping	Configure BlendShapes Mapping
+	trigger	SavePendulumPhysicsProfile	Save Pendulum Physics Profile
+	trigger	LoadPendulumPhysicsProfile	Load Pendulum Physics Profile
+	trigger	OpenPendulumPhysicsProfilesFolder	Open Pendulum Physics Profiles Folder
 asset	VMCSenderAsset	cd797a17-4ed1-4ed0-b483-9069e3d1a942	VMC Sender	External Integration
 	input	IPAddress	string	IP Address
 	input	Port	int	Port
@@ -1195,10 +1317,16 @@ asset	SteamVRTrackerAsset	5af526ea-b4cc-40a4-aca8-0963813519b2	SteamVR Character
 	input	LimitFingerBoneRotations	bool	Limit Finger Intermediate / Distal Bone Rotations
 	input	SerializedVRIKCalibrationData	string	
 	input	SerializedInitialTrackerRotations	string	
+	input	PendulumPhysicsEnabled	bool	Enabled
+	input	PendulumPhysicsIntensity	number	Pendulum Physics Intensity
+	input	PendulumPhysics	data:PendulumPhysicsMixinPendulumPhysicsData[]	Pendulum Physics Settings
 	trigger	TriggerCalibrate	Calibrate
 	trigger	ConfigureBlendShapeMapping	Configure BlendShapes Mapping
 	trigger	CalibrateVR	Setup / Calibrate
 	trigger	TestSetup	
+	trigger	SavePendulumPhysicsProfile	Save Pendulum Physics Profile
+	trigger	LoadPendulumPhysicsProfile	Load Pendulum Physics Profile
+	trigger	OpenPendulumPhysicsProfilesFolder	Open Pendulum Physics Profiles Folder
 asset	VMTSenderAsset	ba2d5a2d-92ee-4769-870e-4e4bd705a35d	VMT Sender	External Integration
 	input	IPAddress	string	IP Address
 	input	Port	int	Port
@@ -1247,8 +1375,14 @@ asset	ViconReceiverAsset	97ae56fc-3878-44ad-98ce-e00d2fad5777	Vicon Subject Rece
 	input	SubjectName	string	Vicon Subject Name
 	input	RootRotationOffset	vector3	Root Rotation Offset
 	input	OverrideBoneNames	data:ViconReceiverOverrideBoneNameStructuredData[]	Override Bone Names
+	input	PendulumPhysicsEnabled	bool	Enabled
+	input	PendulumPhysicsIntensity	number	Pendulum Physics Intensity
+	input	PendulumPhysics	data:PendulumPhysicsMixinPendulumPhysicsData[]	Pendulum Physics Settings
 	trigger	TriggerCalibrate	Calibrate
 	trigger	ConfigureBlendShapeMapping	Configure BlendShapes Mapping
+	trigger	SavePendulumPhysicsProfile	Save Pendulum Physics Profile
+	trigger	LoadPendulumPhysicsProfile	Load Pendulum Physics Profile
+	trigger	OpenPendulumPhysicsProfilesFolder	Open Pendulum Physics Profiles Folder
 asset	VirdynStudioReceiverAsset	89581734-91a6-436f-b0e1-883ba22bd96c	Virdyn Studio Receiver	Motion Capture
 	input	Character	asset:CharacterAsset	Character
 	input	ShowCharacterDaemon	bool	
@@ -1283,9 +1417,15 @@ asset	VirdynStudioReceiverAsset	89581734-91a6-436f-b0e1-883ba22bd96c	Virdyn Stud
 	input	UseDefaultStudioIP	bool	Use Default Studio IP
 	input	StudioIP	string	Studio IP
 	input	StudioPort	int	Studio Port
+	input	PendulumPhysicsEnabled	bool	Enabled
+	input	PendulumPhysicsIntensity	number	Pendulum Physics Intensity
+	input	PendulumPhysics	data:PendulumPhysicsMixinPendulumPhysicsData[]	Pendulum Physics Settings
 	trigger	TriggerCalibrate	Calibrate
 	trigger	ConfigureBlendShapeMapping	Configure BlendShapes Mapping
 	trigger	TriggerCalibrateRootTransform	Calibrate Root Transform
+	trigger	SavePendulumPhysicsProfile	Save Pendulum Physics Profile
+	trigger	LoadPendulumPhysicsProfile	Load Pendulum Physics Profile
+	trigger	OpenPendulumPhysicsProfilesFolder	Open Pendulum Physics Profiles Folder
 asset	XsensMvnReceiverAsset	5b00cd0e-be5a-4bd6-8337-b446b019ce12	Xsens MVN Receiver	Motion Capture
 	input	Character	asset:CharacterAsset	Character
 	input	ShowCharacterDaemon	bool	
@@ -1319,8 +1459,14 @@ asset	XsensMvnReceiverAsset	5b00cd0e-be5a-4bd6-8337-b446b019ce12	Xsens MVN Recei
 	input	ClampAllBlendShapes	bool	Clamp All BlendShapes
 	input	Port	int	Port
 	input	ActorID	int	Actor ID
+	input	PendulumPhysicsEnabled	bool	Enabled
+	input	PendulumPhysicsIntensity	number	Pendulum Physics Intensity
+	input	PendulumPhysics	data:PendulumPhysicsMixinPendulumPhysicsData[]	Pendulum Physics Settings
 	trigger	TriggerCalibrate	Calibrate
 	trigger	ConfigureBlendShapeMapping	Configure BlendShapes Mapping
+	trigger	SavePendulumPhysicsProfile	Save Pendulum Physics Profile
+	trigger	LoadPendulumPhysicsProfile	Load Pendulum Physics Profile
+	trigger	OpenPendulumPhysicsProfilesFolder	Open Pendulum Physics Profiles Folder
 asset	iFacialMocapReceiverAsset	5b484962-d4e6-4ead-ac17-0e6ac834a95e	iFacialMocap Receiver	Motion Capture
 	input	Character	asset:CharacterAsset	Character
 	input	ShowCharacterDaemon	bool	
@@ -1354,8 +1500,14 @@ asset	iFacialMocapReceiverAsset	5b484962-d4e6-4ead-ac17-0e6ac834a95e	iFacialMoca
 	input	ClampAllBlendShapes	bool	Clamp All BlendShapes
 	input	Port	int	Port
 	input	CalculateEyeBoneRotationsFromBlendShapes	bool	Calculate Eye Bone Rotations From BlendShapes
+	input	PendulumPhysicsEnabled	bool	Enabled
+	input	PendulumPhysicsIntensity	number	Pendulum Physics Intensity
+	input	PendulumPhysics	data:PendulumPhysicsMixinPendulumPhysicsData[]	Pendulum Physics Settings
 	trigger	TriggerCalibrate	Calibrate
 	trigger	ConfigureBlendShapeMapping	Configure BlendShapes Mapping
+	trigger	SavePendulumPhysicsProfile	Save Pendulum Physics Profile
+	trigger	LoadPendulumPhysicsProfile	Load Pendulum Physics Profile
+	trigger	OpenPendulumPhysicsProfilesFolder	Open Pendulum Physics Profiles Folder
 asset	CharacterAsset	726ab674-a550-474e-8b92-66526a5ad55e	Character	Characters
 	input	Enabled	bool	Enabled
 	input	Transform	data:TransformData	Transform
@@ -1600,6 +1752,16 @@ asset	PropAsset	945f0112-8ebe-4c5e-bda2-700925489a57	Prop	Props
 	input	DefaultBlendShapes	data:PropBlendShapeEntry[]	Default BlendShapes
 	input	DefaultMaterialProperties	data:PropMaterialPropertyEntry[]	Default Material Properties
 	input	Meshes	data:PropMeshData[]	Meshes
+	input	Parent	asset:GameObjectAsset	Attach To
+	input	AttachType	enum:AttachType	Attach Type
+	input	AttachToBone	enum:HumanBodyBones	Attach To Bone
+	input	AttachToTransform	string	Attach To Transform Path
+	input	UseElasticity	bool	Use Elasticity
+	input	StartElasticityDistance	number	Start Elasticity Distance
+	input	StopElasticityDistance	number	Stop Elasticity Distance
+	input	ElasticityStiffness	number	Elasticity Stiffness
+	input	ElasticityDamping	number	Elasticity Damping
+	input	ElasticityMaxSpeed	number	Elasticity Max Speed
 	trigger	OpenPropsFolder	Open Props Folder
 asset	ScreenAsset	941fc894-cab8-4495-9d7a-e0826e832b96	Screen	Props
 	input	Enabled	bool	Enabled
@@ -1641,15 +1803,46 @@ asset	ScreenAsset	941fc894-cab8-4495-9d7a-e0826e832b96	Screen	Props
 	input	UseMask	bool	Use Mask
 	input	MaskSource	string	Mask Image Source
 	input	BrowserSize	vector2	
+	input	Parent	asset:GameObjectAsset	Attach To
+	input	AttachType	enum:AttachType	Attach Type
+	input	AttachToBone	enum:HumanBodyBones	Attach To Bone
+	input	AttachToTransform	string	Attach To Transform Path
+	input	UseElasticity	bool	Use Elasticity
+	input	StartElasticityDistance	number	Start Elasticity Distance
+	input	StopElasticityDistance	number	Stop Elasticity Distance
+	input	ElasticityStiffness	number	Elasticity Stiffness
+	input	ElasticityDamping	number	Elasticity Damping
+	input	ElasticityMaxSpeed	number	Elasticity Max Speed
+	input	PlaybackEnabled	bool	
+	input	PlaybackSeekInRealtime	bool	
+	input	PlaybackIsPlaying	bool	
+	input	PlaybackCurrentTime	number	
+	input	PlaybackLength	number	
+	input	PlaybackSeeker	number	
+	input	PlaybackVolume	number	
+	input	PlaybackLoop	bool	
 	trigger	HideScreenSizeOutline	Show screen size outline
 	trigger	ShowScreenSizeOutline	Hide screen size outline
 	trigger	OpenImagesFolder	Open Images Folder
 	trigger	OpenVideosFolder	Open Videos Folder
 	trigger	BrowserReloadPage	Reload Page
 	trigger	OpenMaskImageFolder	Open Images Folder
+	trigger	PlaybackPlay	
+	trigger	PlaybackPause	
+	trigger	PlaybackStop	
 asset	AnchorAsset	a2c8e3e8-0556-471e-9247-ea41ba587d03	Anchor	
 	input	Enabled	bool	Enabled
 	input	Transform	data:TransformData	Transform
+	input	Parent	asset:GameObjectAsset	Attach To
+	input	AttachType	enum:AttachType	Attach Type
+	input	AttachToBone	enum:HumanBodyBones	Attach To Bone
+	input	AttachToTransform	string	Attach To Transform Path
+	input	UseElasticity	bool	Use Elasticity
+	input	StartElasticityDistance	number	Start Elasticity Distance
+	input	StopElasticityDistance	number	Stop Elasticity Distance
+	input	ElasticityStiffness	number	Elasticity Stiffness
+	input	ElasticityDamping	number	Elasticity Damping
+	input	ElasticityMaxSpeed	number	Elasticity Max Speed
 	trigger	TeleportToActiveCamera	Teleport To Main Camera
 asset	FPSCounterAsset	33b8de82-4189-4d08-9416-048750437e6a	FPS Counter	
 	input	Enabled	bool	Enabled
@@ -1938,6 +2131,31 @@ node	LaunchLiquidNode	bec30e27-1537-48cc-a4bb-097cfd5cdf5f	Launch Liquid	Interac
 	input	SurfaceBlur	number	Surface Blur
 	input	Viscosity	number	Viscosity
 	input	SurfaceTension	number	Surface Tension
+	input	From	enum:CharacterFromToFromType	From
+	input	FromCamera	asset:CameraAsset	From Camera
+	input	FromAngle	number	From Angle
+	input	FromSceneObject	asset:GameObjectAsset	From Scene Object
+	input	FromTransform	string	From Scene Object Transform
+	input	FromAboveHeadDistance	number	From Above Head Distance
+	input	FromWorldPosition	vector3	From World Position
+	input	To	enum:CharacterFromToToType	To
+	input	ToBone	enum:HumanBodyBones	To Bone
+	input	ToTransform	string	To Transform
+	input	SceneObjectFrom	enum:SceneObjectFromToFromType	From
+	input	SceneObjectFromCamera	asset:CameraAsset	From Camera
+	input	SceneObjectFromAngle	number	From Angle
+	input	SceneObjectFromSceneObject	asset:GameObjectAsset	From Scene Object
+	input	SceneObjectFromTransform	string	From Scene Object Transform
+	input	SceneObjectFromWorldPosition	vector3	From World Position
+	input	SceneObjectToSceneObject	asset:GameObjectAsset	To Scene Object
+	input	SceneObjectToTransform	string	To Scene Object Transform
+	input	WorldPositionFrom	enum:WorldPositionFromToFromType	From
+	input	WorldPositionFromCamera	asset:CameraAsset	From Camera
+	input	WorldPositionFromAngle	number	From Angle
+	input	WorldPositionFromSceneObject	asset:GameObjectAsset	From Scene Object
+	input	WorldPositionFromTransform	string	From Scene Object Transform
+	input	WorldPositionFromWorldPosition	vector3	From World Position
+	input	WorldPositionToWorldPosition	vector3	To World Position
 	flowInput	Enter	
 	flowInput	Stop	Stop
 	flowOutput	Exit	
@@ -1958,6 +2176,31 @@ node	SpawnLocalImageStickerNode	f02094b5-36a7-41b5-8dc7-868cef52d9d1	Spawn Stick
 	input	TrailSource	string	Trail Source
 	input	TrailIntensity	number	Trail Intensity
 	input	ImageSource	string	Image Source
+	input	From	enum:CharacterFromToFromType	From
+	input	FromCamera	asset:CameraAsset	From Camera
+	input	FromAngle	number	From Angle
+	input	FromSceneObject	asset:GameObjectAsset	From Scene Object
+	input	FromTransform	string	From Scene Object Transform
+	input	FromAboveHeadDistance	number	From Above Head Distance
+	input	FromWorldPosition	vector3	From World Position
+	input	To	enum:CharacterFromToToType	To
+	input	ToBone	enum:HumanBodyBones	To Bone
+	input	ToTransform	string	To Transform
+	input	SceneObjectFrom	enum:SceneObjectFromToFromType	From
+	input	SceneObjectFromCamera	asset:CameraAsset	From Camera
+	input	SceneObjectFromAngle	number	From Angle
+	input	SceneObjectFromSceneObject	asset:GameObjectAsset	From Scene Object
+	input	SceneObjectFromTransform	string	From Scene Object Transform
+	input	SceneObjectFromWorldPosition	vector3	From World Position
+	input	SceneObjectToSceneObject	asset:GameObjectAsset	To Scene Object
+	input	SceneObjectToTransform	string	To Scene Object Transform
+	input	WorldPositionFrom	enum:WorldPositionFromToFromType	From
+	input	WorldPositionFromCamera	asset:CameraAsset	From Camera
+	input	WorldPositionFromAngle	number	From Angle
+	input	WorldPositionFromSceneObject	asset:GameObjectAsset	From Scene Object
+	input	WorldPositionFromTransform	string	From Scene Object Transform
+	input	WorldPositionFromWorldPosition	vector3	From World Position
+	input	WorldPositionToWorldPosition	vector3	To World Position
 	flowInput	Enter	
 	flowOutput	Exit	
 	trigger	OpenImagesFolder	Open Images Folder
@@ -1969,6 +2212,31 @@ node	SpawnOnlineImageStickerNode	6976de36-2423-4ae4-8da0-1bc07d0b6fe7	Spawn Stic
 	input	TrailSource	string	Trail Source
 	input	TrailIntensity	number	Trail Intensity
 	input	Url	string	URL
+	input	From	enum:CharacterFromToFromType	From
+	input	FromCamera	asset:CameraAsset	From Camera
+	input	FromAngle	number	From Angle
+	input	FromSceneObject	asset:GameObjectAsset	From Scene Object
+	input	FromTransform	string	From Scene Object Transform
+	input	FromAboveHeadDistance	number	From Above Head Distance
+	input	FromWorldPosition	vector3	From World Position
+	input	To	enum:CharacterFromToToType	To
+	input	ToBone	enum:HumanBodyBones	To Bone
+	input	ToTransform	string	To Transform
+	input	SceneObjectFrom	enum:SceneObjectFromToFromType	From
+	input	SceneObjectFromCamera	asset:CameraAsset	From Camera
+	input	SceneObjectFromAngle	number	From Angle
+	input	SceneObjectFromSceneObject	asset:GameObjectAsset	From Scene Object
+	input	SceneObjectFromTransform	string	From Scene Object Transform
+	input	SceneObjectFromWorldPosition	vector3	From World Position
+	input	SceneObjectToSceneObject	asset:GameObjectAsset	To Scene Object
+	input	SceneObjectToTransform	string	To Scene Object Transform
+	input	WorldPositionFrom	enum:WorldPositionFromToFromType	From
+	input	WorldPositionFromCamera	asset:CameraAsset	From Camera
+	input	WorldPositionFromAngle	number	From Angle
+	input	WorldPositionFromSceneObject	asset:GameObjectAsset	From Scene Object
+	input	WorldPositionFromTransform	string	From Scene Object Transform
+	input	WorldPositionFromWorldPosition	vector3	From World Position
+	input	WorldPositionToWorldPosition	vector3	To World Position
 	flowInput	Enter	
 	flowOutput	Exit	
 node	SpawnParticleNode	c2b4da85-620a-43bf-ac16-193e44d0ed9d	Spawn Particle	Interactions
@@ -1977,6 +2245,16 @@ node	SpawnParticleNode	c2b4da85-620a-43bf-ac16-193e44d0ed9d	Spawn Particle	Inter
 	input	RotationOffset	vector3	Rotation Offset
 	input	ParticleScale	number	Scale
 	input	Delay	number	Delay
+	input	Parent	asset:GameObjectAsset	Attach To
+	input	AttachType	enum:AttachType	Attach Type
+	input	AttachToBone	enum:HumanBodyBones	Attach To Bone
+	input	AttachToTransform	string	Attach To Transform Path
+	input	UseElasticity	bool	Use Elasticity
+	input	StartElasticityDistance	number	Start Elasticity Distance
+	input	StopElasticityDistance	number	Stop Elasticity Distance
+	input	ElasticityStiffness	number	Elasticity Stiffness
+	input	ElasticityDamping	number	Elasticity Damping
+	input	ElasticityMaxSpeed	number	Elasticity Max Speed
 	flowInput	Enter	
 	flowOutput	Exit	
 node	ThrowPropNode	07594cda-42b6-48ee-ac27-e6700ac8c251	Throw Prop	Interactions
@@ -1999,6 +2277,31 @@ node	ThrowPropNode	07594cda-42b6-48ee-ac27-e6700ac8c251	Throw Prop	Interactions
 	input	SoundVolume	number	Sound Volume
 	input	TrailSource	string	Trail Source
 	input	TrailIntensity	number	Trail Intensity
+	input	From	enum:CharacterFromToFromType	From
+	input	FromCamera	asset:CameraAsset	From Camera
+	input	FromAngle	number	From Angle
+	input	FromSceneObject	asset:GameObjectAsset	From Scene Object
+	input	FromTransform	string	From Scene Object Transform
+	input	FromAboveHeadDistance	number	From Above Head Distance
+	input	FromWorldPosition	vector3	From World Position
+	input	To	enum:CharacterFromToToType	To
+	input	ToBone	enum:HumanBodyBones	To Bone
+	input	ToTransform	string	To Transform
+	input	SceneObjectFrom	enum:SceneObjectFromToFromType	From
+	input	SceneObjectFromCamera	asset:CameraAsset	From Camera
+	input	SceneObjectFromAngle	number	From Angle
+	input	SceneObjectFromSceneObject	asset:GameObjectAsset	From Scene Object
+	input	SceneObjectFromTransform	string	From Scene Object Transform
+	input	SceneObjectFromWorldPosition	vector3	From World Position
+	input	SceneObjectToSceneObject	asset:GameObjectAsset	To Scene Object
+	input	SceneObjectToTransform	string	To Scene Object Transform
+	input	WorldPositionFrom	enum:WorldPositionFromToFromType	From
+	input	WorldPositionFromCamera	asset:CameraAsset	From Camera
+	input	WorldPositionFromAngle	number	From Angle
+	input	WorldPositionFromSceneObject	asset:GameObjectAsset	From Scene Object
+	input	WorldPositionFromTransform	string	From Scene Object Transform
+	input	WorldPositionFromWorldPosition	vector3	From World Position
+	input	WorldPositionToWorldPosition	vector3	To World Position
 	output	LastCollisionPosition	vector3	Collision Position
 	flowInput	Enter	
 	flowOutput	Exit	
@@ -3003,7 +3306,15 @@ node	GetCharacterBoneScaleNode	22a77190-ef7f-4fb2-a32e-ac56283c1b5e	Get Characte
 	output	BoneScale	vector3	Scale
 node	GetCharacterMaterialPropertyNode	464947c0-a126-4b39-81c8-c3685fdc2e28	Get Character Material Property	Characters
 	input	Character	asset:CharacterAsset	Character
+	input	Material	string	Material
+	input	Property	string	Property
+	input	TargetColorValue	color	Target Color
+	input	TargetVectorValue	vector4	Target Vector4
+	input	TargetFloatValue	number	Target Float
+	input	TargetIntValue	int	Target Int
+	input	OverrideTexture	string	Override Texture
 	output	OutputValue	json	Value
+	trigger	OpenImagesFolder	Open Images Folder
 node	GetControllerAxisValueNode	36da085e-dbab-46b8-82c1-9798b42ea8ce	Get Controller Axis Value	Input
 	input	Controller	enum:ControllerIndex	Controller
 	input	Axis	enum:ControllerAxis	Axis
@@ -3032,7 +3343,15 @@ node	GetPropBlendShapeNode	5670db6f-3292-47f9-91de-77bc8b297cce	Get Prop BlendSh
 	output	OutputValue	number	Value
 node	GetPropMaterialPropertyNode	6ae48a2f-9d8a-43d8-9562-fbf0ae21aa8e	Get Prop Material Property	Props
 	input	Prop	asset:PropAsset	Prop
+	input	Material	string	Material
+	input	Property	string	Property
+	input	TargetColorValue	color	Target Color
+	input	TargetVectorValue	vector4	Target Vector4
+	input	TargetFloatValue	number	Target Float
+	input	TargetIntValue	int	Target Int
+	input	OverrideTexture	string	Override Texture
 	output	OutputValue	json	Value
+	trigger	OpenImagesFolder	Open Images Folder
 node	GetQuaternionListElementNode	1b4c4d26-4d4e-4df7-92a2-0eaf36c0e533	Quaternion List Get Element	Arithmetic
 	input	QuaternionList	quaternion[]	Quaternion List
 	input	Index	int	Index
@@ -3850,9 +4169,17 @@ node	SetCharacterMaterialPropertyNode	7345fbc0-7003-416c-a2fe-43c1d6b4afd2	Set C
 	input	Character	asset:CharacterAsset	Character
 	input	TransitionTime	number	Transition Time
 	input	TransitionEasing	enum:Ease	Transition Easing
+	input	Material	string	Material
+	input	Property	string	Property
+	input	TargetColorValue	color	Target Color
+	input	TargetVectorValue	vector4	Target Vector4
+	input	TargetFloatValue	number	Target Float
+	input	TargetIntValue	int	Target Int
+	input	OverrideTexture	string	Override Texture
 	flowInput	Enter	
 	flowOutput	Exit	
 	flowOutput	OnTransitionEnd	On Transition End
+	trigger	OpenImagesFolder	Open Images Folder
 node	SetCharacterOverlappingAnimationSourceNode	289c8876-b1b9-4b03-a5a0-9c194f6ac9e9	Set Character Overlapping Animation Source	Characters
 	input	Character	asset:CharacterAsset	Character
 	input	Layer	string	Layer
@@ -3917,9 +4244,17 @@ node	SetPropMaterialPropertyNode	d1ac4ad5-27a8-4e39-a618-8aecc8c08873	Set Prop M
 	input	Prop	asset:PropAsset	Prop
 	input	TransitionTime	number	Transition Time
 	input	TransitionEasing	enum:Ease	Transition Easing
+	input	Material	string	Material
+	input	Property	string	Property
+	input	TargetColorValue	color	Target Color
+	input	TargetVectorValue	vector4	Target Vector4
+	input	TargetFloatValue	number	Target Float
+	input	TargetIntValue	int	Target Int
+	input	OverrideTexture	string	Override Texture
 	flowInput	Enter	
 	flowOutput	Exit	
 	flowOutput	OnTransitionEnd	On Transition End
+	trigger	OpenImagesFolder	Open Images Folder
 node	SetQuaternionListElementNode	5e5a835f-7676-4a90-a0a6-2512c47dd50d	Quaternion List Set Element	Arithmetic
 	input	QuaternionList	quaternion[]	Quaternion List
 	input	Index	int	Index
@@ -4542,6 +4877,15 @@ data	ArtNetChannelMapping	Warudo.Plugins.ArtNet.Assets.ArtNetAsset+ArtNetChannel
 data	BlendShapesMappingData	Warudo.Plugins.Core.Assets.MotionCapture.BlendShapesMappingData
 	input	TypeId	string	
 	input	BlendShapeMappings	data:MappingData[]	
+data	PendulumPhysicsMixinPendulumPhysicsData	Warudo.Plugins.Core.Assets.MotionCapture.PendulumPhysicsMixin+PendulumPhysicsData
+	input	Name	string	Name
+	input	Enabled	bool	Enabled
+	input	Weight	number	Weight
+	input	Inputs	data:PendulumPhysicsInputData[]	Inputs
+	input	InputSmoothingDuration	number	Input Smoothing Duration
+	input	Arms	data:PendulumPhysicsArmData[]	Arms
+	input	AffectedBones	data:PendulumPhysicsAffectedBoneData[]	Affected Bones & Child Transforms
+	input	AffectedBlendShapes	data:PendulumPhysicsAffectedBlendShapeData[]	Affected BlendShapes
 data	TransformData	Warudo.Core.Data.Models.TransformData
 	input	Position	vector3	Position
 	input	Rotation	vector3	Rotation
@@ -4710,6 +5054,14 @@ data	CharacterMaterialPropertyEntry	Warudo.Plugins.Core.Assets.Character.Charact
 	input	ExitDuration	number	Exit Duration
 	input	ExitEase	enum:Ease	Exit Ease
 	input	ExitDelay	number	Exit Delay
+	input	Material	string	Material
+	input	Property	string	Property
+	input	TargetColorValue	color	Target Color
+	input	TargetVectorValue	vector4	Target Vector4
+	input	TargetFloatValue	number	Target Float
+	input	TargetIntValue	int	Target Int
+	input	OverrideTexture	string	Override Texture
+	trigger	OpenImagesFolder	Open Images Folder
 data	CharacterOverlappingAnimationData	Warudo.Plugins.Core.Assets.Character.CharacterAsset+OverlappingAnimationData
 	input	Enabled	bool	Enabled
 	input	Animation	string	Animation
@@ -4777,6 +5129,14 @@ data	PropMaterialPropertyEntry	Warudo.Plugins.Core.Assets.Prop.PropAsset+Materia
 	input	ExitDuration	number	Exit Duration
 	input	ExitEase	enum:Ease	Exit Ease
 	input	ExitDelay	number	Exit Delay
+	input	Material	string	Material
+	input	Property	string	Property
+	input	TargetColorValue	color	Target Color
+	input	TargetVectorValue	vector4	Target Vector4
+	input	TargetFloatValue	number	Target Float
+	input	TargetIntValue	int	Target Int
+	input	OverrideTexture	string	Override Texture
+	trigger	OpenImagesFolder	Open Images Folder
 data	PropMeshData	Warudo.Plugins.Core.Assets.MeshData`1[Warudo.Plugins.Core.Assets.Prop.PropAsset]
 	input	Path	string	Path
 	input	Visible	bool	Visible
@@ -4798,6 +5158,14 @@ data	ActivateCharacterRagdollMaterialPropertyEntryData	Warudo.Plugins.Interactio
 	input	ExitDuration	number	Exit Duration
 	input	ExitEase	enum:Ease	Exit Ease
 	input	ExitDelay	number	Exit Delay
+	input	Material	string	Material
+	input	Property	string	Property
+	input	TargetColorValue	color	Target Color
+	input	TargetVectorValue	vector4	Target Vector4
+	input	TargetFloatValue	number	Target Float
+	input	TargetIntValue	int	Target Int
+	input	OverrideTexture	string	Override Texture
+	trigger	OpenImagesFolder	Open Images Folder
 data	ContactSource	Warudo.Plugins.Interactions.Nodes.ContactSource
 	input	IsReceiver	bool	
 	input	SenderApplyTo	enum:ContactSourceApplyToType	Apply To
@@ -4863,6 +5231,41 @@ data	MappingData	Warudo.Plugins.Core.Assets.MotionCapture.MappingData
 	input	TargetValueMax	number	
 	input	SourceValue	number	
 	input	TargetValue	number	
+data	PendulumPhysicsInputData	Warudo.Plugins.Core.Assets.MotionCapture.PendulumPhysicsMixin+PendulumPhysicsData+InputData
+	input	Weight	number	Weight
+	input	InputType	enum:PhysicsInputType	Input Type
+	input	BlendShape	string	BlendShape
+	input	UseAbsoluteValue	bool	Use Absolute Value
+	input	Multiplier	number	×
+	input	Offset	number	+
+	input	ClampOverride	bool	
+	input	Clamp	vector2	Clamp
+data	PendulumPhysicsArmData	Warudo.Plugins.Core.Assets.MotionCapture.PendulumPhysicsMixin+PendulumPhysicsData+ArmData
+	input	ArmLength	number	Length
+	input	ArmMass	number	Mass
+	input	ArmDrag	number	Drag
+	input	ArmSpring	number	Spring
+	input	ArmDamping	number	Damping
+	input	ArmGravity	number	Gravity
+data	PendulumPhysicsAffectedBoneData	Warudo.Plugins.Core.Assets.MotionCapture.PendulumPhysicsMixin+PendulumPhysicsData+AffectedBoneData
+	input	Bones	enum:HumanBodyBones[]	Bones
+	input	ChildTransforms	string[]	Child Transforms
+	input	OutputType	enum:PhysicsOutputType	Output Type
+	input	ResetChildTransforms	bool	Reset Child Transforms
+	input	Axes	enum:Axes	Axes
+	input	Intensity1D	number	Intensity
+	input	Intensity2D	vector2	Intensity
+	input	Intensity3D	vector3	Intensity
+	input	Offset1D	number	Angle Offset
+	input	Offset2D	vector2	Angle Offset
+	input	Offset3D	vector3	Angle Offset
+data	PendulumPhysicsAffectedBlendShapeData	Warudo.Plugins.Core.Assets.MotionCapture.PendulumPhysicsMixin+PendulumPhysicsData+AffectedBlendShapeData
+	input	UseVRMBlendShapeProxy	bool	Use VRM BlendShape Proxy
+	input	ApplyToAllSkinnedMeshes	bool	Apply To All Skinned Meshes
+	input	TargetSkinnedMesh	string	Target Skinned Mesh
+	input	BlendShape	string	BlendShape
+	input	DefaultValue	number	Target Value
+	input	Offset	number	Offset
 data	MediaPipeTrackerFingerRotationOffsetData	Warudo.Plugins.MediaPipe.Assets.MediaPipeTrackerAsset+FingerRotationOffsetData
 	input	Offset	vector3	Offset
 data	MotionSourcePlaybackCharacterPlaybackData	Warudo.Plugins.Motion.MotionPlayerAsset+MotionSourcePlaybackData+CharacterPlaybackData
@@ -5017,6 +5420,14 @@ data	ExpressionMaterialPropertyEntry	Warudo.Plugins.Core.Assets.Character.Charac
 	input	ExitDuration	number	Exit Duration
 	input	ExitEase	enum:Ease	Exit Ease
 	input	ExitDelay	number	Exit Delay
+	input	Material	string	Material
+	input	Property	string	Property
+	input	TargetColorValue	color	Target Color
+	input	TargetVectorValue	vector4	Target Vector4
+	input	TargetFloatValue	number	Target Float
+	input	TargetIntValue	int	Target Int
+	input	OverrideTexture	string	Override Texture
+	trigger	OpenImagesFolder	Open Images Folder
 data	ExpressionConstrainedBlendShapeEntry	Warudo.Plugins.Core.Assets.Character.CharacterAsset+ExpressionData+ConstrainedBlendShapeEntry
 	input	ApplyToAllSkinnedMeshes	bool	Apply To All Skinned Meshes
 	input	TargetSkinnedMesh	string	Target Skinned Mesh
@@ -5092,6 +5503,66 @@ enum	BodyRotationType	Warudo.Plugins.Core.Assets.MotionCapture.BodyRotationType
 	value	Normal	1
 	value	Inverted	2
 	value	Custom	3
+enum	AttachType	Warudo.Plugins.Core.Assets.Mixins.AttachType
+	value	HumanBodyBone	0
+	value	TransformPath	1
+enum	HumanBodyBones	UnityEngine.HumanBodyBones
+	value	Hips	0
+	value	LeftUpperLeg	1
+	value	RightUpperLeg	2
+	value	LeftLowerLeg	3
+	value	RightLowerLeg	4
+	value	LeftFoot	5
+	value	RightFoot	6
+	value	Spine	7
+	value	Chest	8
+	value	UpperChest	54
+	value	Neck	9
+	value	Head	10
+	value	LeftShoulder	11
+	value	RightShoulder	12
+	value	LeftUpperArm	13
+	value	RightUpperArm	14
+	value	LeftLowerArm	15
+	value	RightLowerArm	16
+	value	LeftHand	17
+	value	RightHand	18
+	value	LeftToes	19
+	value	RightToes	20
+	value	LeftEye	21
+	value	RightEye	22
+	value	Jaw	23
+	value	LeftThumbProximal	24
+	value	LeftThumbIntermediate	25
+	value	LeftThumbDistal	26
+	value	LeftIndexProximal	27
+	value	LeftIndexIntermediate	28
+	value	LeftIndexDistal	29
+	value	LeftMiddleProximal	30
+	value	LeftMiddleIntermediate	31
+	value	LeftMiddleDistal	32
+	value	LeftRingProximal	33
+	value	LeftRingIntermediate	34
+	value	LeftRingDistal	35
+	value	LeftLittleProximal	36
+	value	LeftLittleIntermediate	37
+	value	LeftLittleDistal	38
+	value	RightThumbProximal	39
+	value	RightThumbIntermediate	40
+	value	RightThumbDistal	41
+	value	RightIndexProximal	42
+	value	RightIndexIntermediate	43
+	value	RightIndexDistal	44
+	value	RightMiddleProximal	45
+	value	RightMiddleIntermediate	46
+	value	RightMiddleDistal	47
+	value	RightRingProximal	48
+	value	RightRingIntermediate	49
+	value	RightRingDistal	50
+	value	RightLittleProximal	51
+	value	RightLittleIntermediate	52
+	value	RightLittleDistal	53
+	value	LastBone	55
 enum	TrackingMode	Warudo.Plugins.LeapMotion.Assets.TrackingMode
 	value	Desktop	0
 	value	ScreenTop	1
@@ -5277,6 +5748,26 @@ enum	TargetType	Warudo.Plugins.Interactions.Mixins.TargetType
 	value	Character	0
 	value	SceneObject	1
 	value	WorldPosition	2
+enum	CharacterFromToFromType	Warudo.Plugins.Interactions.Mixins.CharacterFromTo+FromType
+	value	ViewportBoundsRandomPosition	0
+	value	ScreenEdge	1
+	value	AboveCharacterHead	2
+	value	SceneObject	3
+	value	WorldPosition	4
+enum	CharacterFromToToType	Warudo.Plugins.Interactions.Mixins.CharacterFromTo+ToType
+	value	BodyRandomPosition	0
+	value	HumanBodyBone	1
+	value	TransformPath	2
+enum	SceneObjectFromToFromType	Warudo.Plugins.Interactions.Mixins.SceneObjectFromTo+FromType
+	value	ViewportBoundsRandomPosition	0
+	value	ScreenEdge	1
+	value	SceneObject	2
+	value	WorldPosition	3
+enum	WorldPositionFromToFromType	Warudo.Plugins.Interactions.Mixins.WorldPositionFromTo+FromType
+	value	ViewportBoundsRandomPosition	0
+	value	ScreenEdge	1
+	value	SceneObject	2
+	value	WorldPosition	3
 enum	Ease	DG.Tweening.Ease
 	value	Unset	0
 	value	Linear	1
@@ -5338,63 +5829,6 @@ enum	SuperChatSignificance	Warudo.Plugins.YouTube.SuperChatSignificance
 	value	Orange	5
 	value	Magenta	6
 	value	Red	7
-enum	HumanBodyBones	UnityEngine.HumanBodyBones
-	value	Hips	0
-	value	LeftUpperLeg	1
-	value	RightUpperLeg	2
-	value	LeftLowerLeg	3
-	value	RightLowerLeg	4
-	value	LeftFoot	5
-	value	RightFoot	6
-	value	Spine	7
-	value	Chest	8
-	value	UpperChest	54
-	value	Neck	9
-	value	Head	10
-	value	LeftShoulder	11
-	value	RightShoulder	12
-	value	LeftUpperArm	13
-	value	RightUpperArm	14
-	value	LeftLowerArm	15
-	value	RightLowerArm	16
-	value	LeftHand	17
-	value	RightHand	18
-	value	LeftToes	19
-	value	RightToes	20
-	value	LeftEye	21
-	value	RightEye	22
-	value	Jaw	23
-	value	LeftThumbProximal	24
-	value	LeftThumbIntermediate	25
-	value	LeftThumbDistal	26
-	value	LeftIndexProximal	27
-	value	LeftIndexIntermediate	28
-	value	LeftIndexDistal	29
-	value	LeftMiddleProximal	30
-	value	LeftMiddleIntermediate	31
-	value	LeftMiddleDistal	32
-	value	LeftRingProximal	33
-	value	LeftRingIntermediate	34
-	value	LeftRingDistal	35
-	value	LeftLittleProximal	36
-	value	LeftLittleIntermediate	37
-	value	LeftLittleDistal	38
-	value	RightThumbProximal	39
-	value	RightThumbIntermediate	40
-	value	RightThumbDistal	41
-	value	RightIndexProximal	42
-	value	RightIndexIntermediate	43
-	value	RightIndexDistal	44
-	value	RightMiddleProximal	45
-	value	RightMiddleIntermediate	46
-	value	RightMiddleDistal	47
-	value	RightRingProximal	48
-	value	RightRingIntermediate	49
-	value	RightRingDistal	50
-	value	RightLittleProximal	51
-	value	RightLittleIntermediate	52
-	value	RightLittleDistal	53
-	value	LastBone	55
 enum	ToggleAction	Warudo.Core.Data.ToggleAction
 	value	Toggle	0
 	value	Enable	1
@@ -5646,9 +6080,6 @@ enum	ContactSourceReceiverApplyToType	Warudo.Plugins.Interactions.Nodes.ContactS
 	value	AnySceneCharacter	0
 	value	AnySceneProp	1
 	value	SpecificSceneAsset	2
-enum	AttachType	Warudo.Plugins.Core.Assets.Mixins.AttachType
-	value	HumanBodyBone	0
-	value	TransformPath	1
 enum	ContactSourceSourceColliderType	Warudo.Plugins.Interactions.Nodes.ContactSource+SourceColliderType
 	value	Box	0
 	value	Capsule	1
@@ -5663,6 +6094,26 @@ enum	RunJavascriptOnWebViewVarType	Warudo.Plugins.Core.Nodes.RunJavascriptOnWebV
 	value	Boolean	2
 	value	Vector2	3
 	value	Vector3	4
+enum	PhysicsInputType	Warudo.Plugins.Core.Assets.MotionCapture.PhysicsInputType
+	value	HeadPositionX	0
+	value	HeadPositionY	1
+	value	HeadPositionZ	2
+	value	HeadRotationX	3
+	value	HeadRotationY	4
+	value	HeadRotationZ	5
+	value	BlendShape	6
+enum	PhysicsOutputType	Warudo.Plugins.Core.Assets.MotionCapture.PhysicsOutputType
+	value	Position	0
+	value	Rotation	1
+	value	Scale	2
+enum	Axes	Warudo.Plugins.Core.Assets.MotionCapture.Axes
+	value	X	0
+	value	Y	1
+	value	Z	2
+	value	XY	3
+	value	XZ	4
+	value	YZ	5
+	value	XYZ	6
 enum	CharacterPlaybackExcludedBodyPart	Warudo.Plugins.Motion.MotionPlayerAsset+MotionSourcePlaybackData+CharacterPlaybackData+ExcludedBodyPart
 	value	Face	0
 	value	Head	1

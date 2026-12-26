@@ -258,6 +258,26 @@ internal sealed class SchemaTable(Dictionary<string, string> texts)
     private static (string Kind, string Attribute)[] Kinds() =>
         [("asset", "AssetTypeAttribute"), ("node", "NodeTypeAttribute")];
 
+    // Base types first, so ports read in the order Warudo shows them.
+    private static IEnumerable<MemberInfo> MembersOf(Type type)
+    {
+        List<Type> chain = [];
+        for (
+            Type? t = type;
+            t is not null && t.Namespace?.StartsWith("System", StringComparison.Ordinal) != true;
+            t = t.BaseType
+        )
+        {
+            chain.Insert(0, t);
+        }
+
+        return
+        [
+            .. chain.SelectMany(static t => t.GetFields(Members)),
+            .. chain.SelectMany(static t => t.GetMethods(Members)),
+        ];
+    }
+
     private void Line(int depth, params string?[] fields) =>
         _text
             .Append('\t', depth)
@@ -271,21 +291,16 @@ internal sealed class SchemaTable(Dictionary<string, string> texts)
 
     private void Ports(Type type)
     {
-        // Base types first, so ports read in the order Warudo shows them.
-        List<Type> chain = [];
-        for (
-            Type? t = type;
-            t is not null && t.Namespace?.StartsWith("System", StringComparison.Ordinal) != true;
-            t = t.BaseType
-        )
-        {
-            chain.Insert(0, t);
-        }
+        MemberInfo[] members = [.. MembersOf(type)];
 
-        MemberInfo[] members =
+        // A mixin is a part that several types share, such as what attaches a prop to a bone. Its ports count as the type's.
+        members =
         [
-            .. chain.SelectMany(static t => t.GetFields(Members)),
-            .. chain.SelectMany(static t => t.GetMethods(Members)),
+            .. members,
+            .. members
+                .OfType<FieldInfo>()
+                .Where(static f => Attribute(f, "MixinAttribute") is not null)
+                .SelectMany(static f => MembersOf(f.FieldType)),
         ];
         foreach (
             string section in (string[])["input", "output", "flowInput", "flowOutput", "trigger"]
