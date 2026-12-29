@@ -96,6 +96,11 @@ public sealed class WarudoClientTests(TestContext testContext)
             last.SetResult();
         };
 
+        // A key twice: neither of the two scenes is reported.
+        await plugin.SendAsync(
+            """{"method":"event","params":{"name":"scene.opened","data":{"name":"One","name":"Two"}}}""",
+            Ct
+        );
         await plugin.PublishAsync(WarudoEvents.SceneOpened("Stage"), Ct);
         await plugin.PublishAsync(WarudoEvents.SceneChanged("Stage"), Ct);
         await plugin.PublishAsync(WarudoEvents.BlueprintEventSent("hit", ["a", "b"], [1, 2]), Ct);
