@@ -73,7 +73,10 @@ internal sealed class ApiConnection : WebSocketBehavior
     private async UniTaskVoid HandleAsync(string frame)
     {
         await UniTask.SwitchToMainThread();
-        if (_session is not null && await _session.HandleAsync(frame) is { } answer)
+        if (
+            _session is not null
+            && await _session.HandleAsync(frame).ConfigureAwait(true) is { } answer
+        )
         {
             Post(answer);
         }

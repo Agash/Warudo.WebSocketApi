@@ -1,3 +1,5 @@
+#pragma warning disable RCS1198 // Only refusals format ids, and .NET Standard has no string handler that would not box them.
+#pragma warning disable RS0030 // Newtonsoft.Json is what Warudo's sandbox offers; System.Text.Json is not in it.
 using Newtonsoft.Json.Linq;
 using Warudo.Core.Data;
 using Warudo.Core.Graphs;

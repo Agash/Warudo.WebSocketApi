@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using Warudo.Core.Attributes;
 using Warudo.Core.Graphs;
 
@@ -9,6 +10,7 @@ namespace Warudo.WebSocketApi.Nodes;
     Title = "Send WebSocket API Event",
     Category = "WebSocket API"
 )]
+[SuppressMessage("Design", "CA1051", Justification = "Warudo finds the ports as public fields.")]
 public sealed class SendWebSocketApiEventNode : Node
 {
     /// <summary>The name of the event.</summary>

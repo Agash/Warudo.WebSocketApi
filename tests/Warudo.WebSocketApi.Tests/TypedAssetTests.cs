@@ -1,3 +1,4 @@
+#pragma warning disable RS0030 // Warudo's side of the protocol is written with Newtonsoft.Json.
 using System.Collections.Immutable;
 using System.Numerics;
 using System.Text.Json;

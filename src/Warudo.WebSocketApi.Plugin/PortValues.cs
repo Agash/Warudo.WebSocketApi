@@ -1,3 +1,4 @@
+#pragma warning disable RS0030 // Newtonsoft.Json is what Warudo's sandbox offers; System.Text.Json is not in it.
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using Warudo.Core;
@@ -71,7 +72,7 @@ internal static class PortValues
         // Unity's objects refer to half of the scene; their name is what an application can use.
         if (value is UnityEngine.Object unity)
         {
-            return unity == null ? JValue.CreateNull() : new JValue(unity.name);
+            return unity.IsGone() ? JValue.CreateNull() : new JValue(unity.name);
         }
 
         try

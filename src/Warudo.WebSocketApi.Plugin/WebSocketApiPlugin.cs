@@ -25,6 +25,7 @@ namespace Warudo.WebSocketApi;
     Version = PluginVersion,
     NodeTypes = new[] { typeof(OnWebSocketApiEventNode), typeof(SendWebSocketApiEventNode) }
 )]
+[SuppressMessage("Design", "CA1051", Justification = "Warudo finds the settings as public fields.")]
 public sealed class WebSocketApiPlugin : Plugin
 {
     /// <summary>The version of the plugin.</summary>
@@ -157,7 +158,7 @@ public sealed class WebSocketApiPlugin : Plugin
         try
         {
             CorePlugin core = Context.PluginManager.GetPlugin<CorePlugin>();
-            await core.BeforeListenToPort();
+            await core.BeforeListenToPort().ConfigureAwait(true);
             if (_served != (port, token))
             {
                 // The settings changed again, or the plugin was removed.

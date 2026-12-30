@@ -17,8 +17,6 @@
          AssemblyCopyright attributes; it accepts the SDK's other assembly info attributes. -->
     <GenerateRepositoryUrlAttribute>false</GenerateRepositoryUrlAttribute>
     <GenerateAssemblyCopyrightAttribute>false</GenerateAssemblyCopyrightAttribute>
-    <!-- Warudo's attribute model needs public fields and methods named as its ports. -->
-    <NoWarn>$(NoWarn);CA1051;CA1707;CA1720;CA1822;CA2007</NoWarn>
     <ContinuousIntegrationBuild Condition="'$(CI)' == 'true'">true</ContinuousIntegrationBuild>
   </PropertyGroup>
 

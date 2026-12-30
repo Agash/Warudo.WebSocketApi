@@ -1,3 +1,4 @@
+using System.Globalization;
 using UnityEngine;
 
 namespace Warudo.WebSocketApi.Api;
@@ -78,7 +79,7 @@ internal sealed class GameObjectsApi : IGameObjectsApi
     private static string[] BlendShapes(SkinnedMeshRenderer renderer)
     {
         Mesh? mesh = renderer.sharedMesh;
-        return mesh == null
+        return mesh.IsGone()
             ? []
             : [.. Enumerable.Range(0, mesh.blendShapeCount).Select(mesh.GetBlendShapeName)];
     }
@@ -93,7 +94,7 @@ internal sealed class GameObjectsApi : IGameObjectsApi
                 ?
                 [
                     .. renderer.sharedMaterials.Select(static m =>
-                        m == null ? string.Empty : m.name
+                        m.IsGone() ? string.Empty : m.name
                     ),
                 ]
                 : [],
@@ -116,7 +117,7 @@ internal sealed class GameObjectsApi : IGameObjectsApi
             .materials;
         Material material = materials.ElementAtOrDefault(index ?? 0)
             ?? throw RpcException.NotFound(
-                $"The object '{path}' has {materials.Length} materials."
+                $"The object '{path}' has {materials.Length.ToString(CultureInfo.InvariantCulture)} materials."
             );
         return material.HasProperty(property)
             ? material

@@ -1,3 +1,4 @@
+#pragma warning disable RS0030 // Warudo's side of the protocol is written with Newtonsoft.Json.
 using Newtonsoft.Json.Linq;
 
 namespace Warudo.WebSocketApi.Tests;

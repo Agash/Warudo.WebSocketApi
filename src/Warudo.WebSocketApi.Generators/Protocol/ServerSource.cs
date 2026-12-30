@@ -9,7 +9,6 @@ namespace Warudo.WebSocketApi.Generators.Protocol;
 internal sealed class ServerSource(ProtocolTable table)
 {
     private const string Namespace = "Warudo.WebSocketApi";
-    private const string Json = "Newtonsoft.Json.Linq";
 
     public IEnumerable<(string Name, string Source)> Files()
     {
@@ -87,7 +86,7 @@ internal sealed class ServerSource(ProtocolTable table)
 
     private string Results()
     {
-        SourceWriter s = new(Namespace, Json);
+        SourceWriter s = new(Namespace, Newtonsoft);
         foreach (ProtocolDeclaration type in table.Of("enum"))
         {
             _ = s.Summary(type.Summary).Line($"public enum {type.Name}").Open();
@@ -143,7 +142,7 @@ internal sealed class ServerSource(ProtocolTable table)
 
     private string Interfaces()
     {
-        SourceWriter s = new(Namespace, Json, "System.Threading.Tasks");
+        SourceWriter s = new(Namespace, Newtonsoft, "System.Threading.Tasks");
         _ = s.Summary("What the plugin does for one connection.")
             .Line("public interface IWarudoApi")
             .Open();
@@ -204,7 +203,7 @@ internal sealed class ServerSource(ProtocolTable table)
         var groups = table
             .Of("group")
             .ToDictionary(static g => g.Name, static g => g.Second, StringComparer.Ordinal);
-        SourceWriter s = new(Namespace, Json, "System.Threading.Tasks");
+        SourceWriter s = new(Namespace, Newtonsoft, "System.Threading.Tasks");
         _ = s.Summary("Calls the method of an IWarudoApi that a request names.")
             .Line("public static class WarudoApiDispatcher")
             .Open()
@@ -267,7 +266,7 @@ internal sealed class ServerSource(ProtocolTable table)
 
     private string Events()
     {
-        SourceWriter s = new(Namespace, Json);
+        SourceWriter s = new(Namespace, Newtonsoft);
         _ = s.Summary("The events the plugin sends.")
             .Line("public static class WarudoEvents")
             .Open();

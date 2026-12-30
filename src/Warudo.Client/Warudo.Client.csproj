@@ -19,6 +19,8 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- It runs in the compiler only. -->
+    <!-- #pragma warning disable Proj1300 -->
     <ProjectReference
       Include="../Warudo.WebSocketApi.Generators/Warudo.WebSocketApi.Generators.csproj"
       OutputItemType="Analyzer"

@@ -1,3 +1,4 @@
+#pragma warning disable RS0030 // Newtonsoft.Json is what Warudo's sandbox offers; System.Text.Json is not in it.
 using Newtonsoft.Json.Linq;
 using Warudo.Core.Graphs;
 using Warudo.Core.Scenes;

@@ -1,3 +1,4 @@
+#pragma warning disable RCS1198 // Only refusals format ids, and .NET Standard has no string handler that would not box them.
 using UnityEngine;
 using Warudo.Core;
 using Warudo.Core.Data;
@@ -48,15 +49,15 @@ internal static class SceneObjects
     public static Transform Object(Guid assetId, string path)
     {
         GameObject? root = (Asset(assetId) as GameObjectAsset)?.GameObject;
-        if (root == null)
+        if (root.IsGone())
         {
             throw RpcException.NotFound($"The asset {assetId} has no objects.");
         }
 
         Transform? found = path.Length == 0 ? root.transform : root.transform.Find(path);
-        return found != null
-            ? found
-            : throw RpcException.NotFound($"The asset {assetId} has no object '{path}'.");
+        return found.IsGone()
+            ? throw RpcException.NotFound($"The asset {assetId} has no object '{path}'.")
+            : found;
     }
 
     /// <summary>Finds a component of an object inside an asset.</summary>
