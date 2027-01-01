@@ -45,7 +45,7 @@ Tag `vX.Y.Z` on `main`. Publishing a GitHub release triggers the workflow's NuGe
 Commit messages follow [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/):
 
 ```
-fix(webhooks): reject a signature computed over the decoded body
+fix(plugin): keep a text that looks like a date
 ```
 
 Keep the subject under 50 characters and in the imperative mood. Add a body only when the reason for

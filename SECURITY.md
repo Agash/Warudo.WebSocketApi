@@ -2,7 +2,7 @@
 
 ## Supported versions
 
-Only the latest released version of Warudo.Client receives security fixes. This project is pre-1.0, so
+Only the latest released version of the plugin and of Warudo.Client receives security fixes. This project is pre-1.0, so
 fixes land on the current minor rather than being backported.
 
 ## Reporting a vulnerability
@@ -21,6 +21,6 @@ stay anonymous.
 
 ## Scope
 
-This library talks to third-party services on your behalf. Reports about credential handling, token
-storage, request signing, and webhook signature verification are especially welcome. Vulnerabilities
-in the upstream service itself should go to that service's own security contact.
+The plugin opens a WebSocket server inside Warudo. Reports about pairing, the handling of the token, what an
+application can do before it has paired, and messages that stop Warudo are especially welcome. Vulnerabilities in
+Warudo itself should go to its developer.

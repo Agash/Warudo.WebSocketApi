@@ -1,5 +1,5 @@
 blank_issues_enabled: false
 contact_links:
-  - name: vmc documentation
-    url: https://veado.tube/docs/
-    about: For questions about vmc itself or the underlying protocol, please refer to the official docs.
+  - name: Warudo documentation
+    url: https://docs.warudo.app
+    about: For questions about Warudo itself, please refer to its documentation.
