@@ -27,6 +27,7 @@ error invalidParameters -32602 | A parameter is missing or has the wrong type or
 error internalError -32603 | Warudo failed to do it.
 error notFound -32001 | The asset, blueprint, node, port, type or object does not exist.
 error unauthorized -32002 | The connection is not paired, or the pairing token is wrong.
+error tooManyAttempts -32003 | The address gave too many wrong pairing tokens and has to wait a minute.
 
 record ApiInfo | The plugin, and the Warudo it runs in.
   string plugin | The plugin's version.

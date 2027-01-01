@@ -8,15 +8,14 @@ namespace Warudo.WebSocketApi.Tests;
 public sealed class RpcSessionTests
 {
     private const string Token = "secret";
+    private const string Stranger = "192.168.1.30";
 
     private readonly FakeApi _api = new();
     private readonly List<(string Method, Exception Exception)> _faults = [];
+    private readonly PairingGuard _pairing = new(Token, static () => TimeSpan.Zero);
     private readonly RpcSession _session;
 
-    public RpcSessionTests() =>
-        _session = new(new("0.2.0", 2, "0.14.5", "2021.3"), _api, Token, (method, ex) =>
-            _faults.Add((method, ex))
-        );
+    public RpcSessionTests() => _session = Create();
 
     [TestMethod]
     public async Task Handle_BeforePairing_RefusesEveryMethodAsync()
@@ -34,25 +33,80 @@ public sealed class RpcSessionTests
     }
 
     [TestMethod]
-    [DataRow("")]
-    [DataRow("secre")]
-    [DataRow("secret!")]
-    [DataRow("SECRET")]
-    public async Task Pair_WithAnotherToken_IsRefusedAsync(string token)
+    public async Task Pair_WithAnotherToken_EndsThePairingAsync()
     {
-        await RefusesAsync(RpcErrorCode.Unauthorized, Pairing(token));
+        _ = await PairAsync();
+
+        await RefusesAsync(RpcErrorCode.Unauthorized, Pairing("guess"));
 
         Assert.IsFalse(_session.IsPaired);
     }
 
     [TestMethod]
-    public async Task Pair_WhenThePluginHasNoToken_IsRefusedAsync()
+    public async Task Pair_ManyConnectionsGuess_TheirAddressHasToWaitAsync()
     {
-        RpcSession session = new(new("0", 2, "0", "0"), _api, token: "", (_, _) => { });
+        for (int i = 0; i < PairingGuard.AllowedMistakes; i++)
+        {
+            _ = await Create().HandleAsync(Pairing("guess"));
+        }
 
-        _ = await session.HandleAsync(Pairing(""));
+        await RefusesAsync(RpcErrorCode.TooManyAttempts, Pairing(Token));
 
-        Assert.IsFalse(session.IsPaired);
+        Assert.IsFalse(_session.IsPaired);
+    }
+
+    [TestMethod]
+    [DataRow("2024-01-02T03:04:05Z")]
+    [DataRow("2024-01-02T03:04:05+05:30")]
+    [DataRow("2024-01-02T03:04:05.1234567")]
+    [DataRow("/Date(1704164645000)/")]
+    [DataRow("2024-01-02")]
+    public async Task Handle_TextLikeADate_StaysTheTextAsync(string text)
+    {
+        _ = await PairAsync();
+        _ = _api.Answers("Blueprints.FireEventAsync", 1);
+
+        string answer = await AnswerAsync(
+            new JObject
+            {
+                ["jsonrpc"] = "2.0",
+                ["id"] = text,
+                ["method"] = "blueprint.fireEvent",
+                ["params"] = new JObject { ["name"] = text, ["texts"] = new JArray(text) },
+            }.ToString()
+        );
+
+        object?[] arguments = _api.Took("Blueprints.FireEventAsync");
+        Assert.AreEqual(text, arguments[0]);
+        Assert.AreSequenceEqual([text], Assert.IsInstanceOfType<string[]>(arguments[1]));
+        Assert.Contains($"\"id\":\"{text}\"", answer);
+    }
+
+    [TestMethod]
+    [DataRow("2024-01-02T03:04:05Z")]
+    [DataRow("/Date(1704164645000)/")]
+    public async Task Handle_AnyJsonWithATextLikeADate_KeepsItAsync(string text)
+    {
+        _ = await PairAsync();
+
+        _ = await _session.HandleAsync(
+            new JObject
+            {
+                ["jsonrpc"] = "2.0",
+                ["id"] = 1,
+                ["method"] = "entity.setInput",
+                ["params"] = new JObject
+                {
+                    ["entityId"] = Guid.Empty.ToString(),
+                    ["key"] = "Note",
+                    ["value"] = new JObject { ["text"] = text },
+                },
+            }.ToString()
+        );
+
+        JToken value = _api.Calls.Single().Arguments.OfType<JToken>().Single();
+        Assert.AreEqual(JTokenType.String, Field(value, "text").Type);
+        Assert.AreEqual(text, Field(value, "text").Value<string>());
     }
 
     [TestMethod]
@@ -90,6 +144,9 @@ public sealed class RpcSessionTests
 
     [TestMethod]
     [DataRow("{", RpcErrorCode.ParseError)]
+    [DataRow("", RpcErrorCode.ParseError)]
+    [DataRow("{} {}", RpcErrorCode.ParseError)]
+    [DataRow("null", RpcErrorCode.InvalidRequest)]
     [DataRow("[]", RpcErrorCode.InvalidRequest)]
     [DataRow("1", RpcErrorCode.InvalidRequest)]
     [DataRow("""{"id":1,"method":"scene.get"}""", RpcErrorCode.InvalidRequest)]
@@ -106,6 +163,38 @@ public sealed class RpcSessionTests
     )]
     [DataRow(
         """{"jsonrpc":"2.0","id":1,"method":"ui.toast","params":{"header":"a","message":"b","severity":"loud"}}""",
+        RpcErrorCode.InvalidParameters
+    )]
+    [DataRow(
+        """{"jsonrpc":"2.0","id":1,"method":"scene.open","params":{"name":5}}""",
+        RpcErrorCode.InvalidParameters
+    )]
+    [DataRow(
+        """{"jsonrpc":"2.0","id":1,"method":"blueprint.fireEvent","params":{"name":"x","texts":[5]}}""",
+        RpcErrorCode.InvalidParameters
+    )]
+    [DataRow(
+        """{"jsonrpc":"2.0","id":1,"method":"blueprint.fireEvent","params":{"name":"x","texts":[null]}}""",
+        RpcErrorCode.InvalidParameters
+    )]
+    [DataRow(
+        """{"jsonrpc":"2.0","id":1,"method":"blueprint.fireEvent","params":{"name":"x","numbers":["1"]}}""",
+        RpcErrorCode.InvalidParameters
+    )]
+    [DataRow(
+        """{"jsonrpc":"2.0","id":1,"method":"blueprint.fireEvent","params":{"name":"x","numbers":[NaN]}}""",
+        RpcErrorCode.InvalidParameters
+    )]
+    [DataRow(
+        """{"jsonrpc":"2.0","id":1,"method":"blueprint.fireEvent","params":{"name":"x","numbers":1}}""",
+        RpcErrorCode.InvalidParameters
+    )]
+    [DataRow(
+        """{"jsonrpc":"2.0","id":1,"method":"blueprint.setEnabled","params":{"blueprintId":"00000000-0000-0000-0000-000000000000","enabled":"true"}}""",
+        RpcErrorCode.InvalidParameters
+    )]
+    [DataRow(
+        """{"jsonrpc":"2.0","id":1,"method":"blueprint.setEnabled","params":{"blueprintId":"00000000-0000-0000-0000-000000000000","enabled":1}}""",
         RpcErrorCode.InvalidParameters
     )]
     public async Task Handle_MessageItCannotTake_TellsWhyAsync(string message, RpcErrorCode code)
@@ -177,6 +266,11 @@ public sealed class RpcSessionTests
 
     private static JToken Field(JToken json, string name) =>
         json[name] ?? throw new AssertFailedException($"There is no {name} in {json}.");
+
+    private RpcSession Create() =>
+        new(new("0.2.0", 2, "0.14.5", "2021.3"), _api, _pairing, Stranger, (method, ex) =>
+            _faults.Add((method, ex))
+        );
 
     private Task<string?> PairAsync() => _session.HandleAsync(Pairing(Token));
 

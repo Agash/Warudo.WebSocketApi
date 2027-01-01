@@ -47,8 +47,9 @@ public sealed partial class WarudoClient(
     /// <param name="ct">Cancels the connecting.</param>
     /// <returns>A task that ends when Warudo is connected.</returns>
     /// <exception cref="WarudoException">
-    /// Warudo or its plugin is not running, the token is wrong (<see cref="WarudoErrorCode.Unauthorized"/>), or the plugin
-    /// is of a version this client does not speak with.
+    /// Warudo or its plugin is not running, the token is wrong (<see cref="WarudoErrorCode.Unauthorized"/>), this
+    /// computer gave too many wrong ones (<see cref="WarudoErrorCode.TooManyAttempts"/>), or the plugin is of a version this
+    /// client does not speak with.
     /// </exception>
     [SuppressMessage(
         "Reliability",

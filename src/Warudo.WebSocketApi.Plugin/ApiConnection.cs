@@ -14,25 +14,15 @@ internal sealed class ApiConnection : WebSocketBehavior
 {
     private readonly Queue<string> _toSend = new();
     private WebSocketApiPlugin? _plugin;
+    private PairingGuard? _pairing;
     private EntityWatches? _watches;
     private RpcSession? _session;
     private bool _isSending;
 
-    public void Initialize(WebSocketApiPlugin plugin, string token)
+    public void Initialize(WebSocketApiPlugin plugin, PairingGuard pairing)
     {
         _plugin = plugin;
-        _watches = new EntityWatches(plugin, this);
-        _session = new RpcSession(
-            new ApiInfo(
-                WebSocketApiPlugin.PluginVersion,
-                WarudoApiDispatcher.ProtocolVersion,
-                Application.version,
-                Application.unityVersion
-            ),
-            new WarudoApi(_watches),
-            token,
-            static (method, ex) => Debug.LogError($"[WebSocketApi] {method} failed: {ex}")
-        );
+        _pairing = pairing;
     }
 
     public bool Wants(string name) => _session?.Wants(name) == true;
@@ -59,7 +49,28 @@ internal sealed class ApiConnection : WebSocketBehavior
         SendNext();
     }
 
-    protected override void OnOpen() => UniTask.Post(() => _plugin?.Add(this));
+    protected override void OnOpen()
+    {
+        if (_plugin is not { } plugin || _pairing is not { } pairing)
+        {
+            return;
+        }
+
+        _watches = new EntityWatches(plugin, this);
+        _session = new RpcSession(
+            new ApiInfo(
+                WebSocketApiPlugin.PluginVersion,
+                WarudoApiDispatcher.ProtocolVersion,
+                Application.version,
+                Application.unityVersion
+            ),
+            new WarudoApi(_watches),
+            pairing,
+            Context.UserEndPoint.Address.ToString(),
+            static (method, ex) => Debug.LogError($"[WebSocketApi] {method} failed: {ex}")
+        );
+        UniTask.Post(() => plugin.Add(this));
+    }
 
     protected override void OnClose(CloseEventArgs e) =>
         UniTask.Post(() =>
@@ -68,7 +79,9 @@ internal sealed class ApiConnection : WebSocketBehavior
             EndWatches();
         });
 
-    protected override void OnMessage(MessageEventArgs e) => HandleAsync(e.Data).Forget();
+    // Messages are text. Without one the session answers that it cannot read it.
+    protected override void OnMessage(MessageEventArgs e) =>
+        HandleAsync(e.IsText ? e.Data : string.Empty).Forget();
 
     private async UniTaskVoid HandleAsync(string frame)
     {

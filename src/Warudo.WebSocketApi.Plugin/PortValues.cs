@@ -65,7 +65,7 @@ internal static class PortValues
         if (type.GetKind() != TypeKind.Reference)
         {
             return DataInputPort.Serialize(type, value) is { } text
-                ? JToken.Parse(text)
+                ? RpcJson.Parse(text)
                 : JValue.CreateNull();
         }
 

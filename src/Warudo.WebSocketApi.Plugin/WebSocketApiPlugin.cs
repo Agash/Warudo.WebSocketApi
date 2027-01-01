@@ -15,12 +15,12 @@ using WebSocketSharp.Server;
 namespace Warudo.WebSocketApi;
 
 /// <summary>
-/// Serves the Warudo WebSocket API on this computer, so that other applications can read and control the opened scene.
+/// Serves the Warudo WebSocket API, so that other applications can read and control the opened scene.
 /// </summary>
 [PluginType(
     Id = "Agash.WebSocketApi",
     Name = "WebSocket API",
-    Description = "Lets other applications on this computer read and control the opened scene.",
+    Description = "Lets other applications read and control the opened scene.",
     Author = "Agash",
     Version = PluginVersion,
     NodeTypes = new[] { typeof(OnWebSocketApiEventNode), typeof(SendWebSocketApiEventNode) }
@@ -44,11 +44,19 @@ public sealed class WebSocketApiPlugin : Plugin
     )]
     public string Token = string.Empty;
 
+    /// <summary>Whether applications on other computers can connect.</summary>
+    [DataInput]
+    [Label("Allow other computers")]
+    [Description(
+        "For an application on another computer in your own network. The connection is not encrypted, so leave this off in a network you share with others."
+    )]
+    public bool AllowsOtherComputers;
+
     // All of it is used on Warudo's main thread only.
     private readonly List<ApiConnection> _connections = [];
     private readonly SceneMonitor _monitor;
     private WebSocketServer? _server;
-    private (int Port, string Token) _served;
+    private (int Port, string Token, bool AllowsOtherComputers) _served;
 
     /// <summary>Initializes a new instance of the <see cref="WebSocketApiPlugin"/> class.</summary>
     public WebSocketApiPlugin() => _monitor = new SceneMonitor(this);
@@ -103,11 +111,11 @@ public sealed class WebSocketApiPlugin : Plugin
             RegenerateToken();
         }
 
-        if (_served != (Port, Token))
+        if (_served != (Port, Token, AllowsOtherComputers))
         {
-            _served = (Port, Token);
+            _served = (Port, Token, AllowsOtherComputers);
             Stop();
-            StartAsync(Port, Token).Forget();
+            StartAsync(Port, Token, AllowsOtherComputers).Forget();
         }
 
         _monitor.Update();
@@ -153,28 +161,33 @@ public sealed class WebSocketApiPlugin : Plugin
         "CA1031",
         Justification = "Nothing waits for it, and whatever failed, the user is told that the plugin does not listen."
     )]
-    private async UniTaskVoid StartAsync(int port, string token)
+    private async UniTaskVoid StartAsync(int port, string token, bool allowsOtherComputers)
     {
         try
         {
             CorePlugin core = Context.PluginManager.GetPlugin<CorePlugin>();
             await core.BeforeListenToPort().ConfigureAwait(true);
-            if (_served != (port, token))
+            if (_served != (port, token, allowsOtherComputers))
             {
                 // The settings changed again, or the plugin was removed.
                 return;
             }
 
-            WebSocketServer server = new(WebSocketHelpers.CreateLocalHostUri(port));
+            // 0.0.0.0 stands for every IPv4 address of the computer.
+            string address = allowsOtherComputers
+                ? $"ws://0.0.0.0:{port.ToString(CultureInfo.InvariantCulture)}"
+                : WebSocketHelpers.CreateLocalHostUri(port);
+            PairingGuard pairing = new(token, static () =>
+                TimeSpan.FromSeconds(Time.realtimeSinceStartupAsDouble)
+            );
+            WebSocketServer server = new(address);
             server.AddWebSocketService<ApiConnection>("/", connection =>
-                connection.Initialize(this, token)
+                connection.Initialize(this, pairing)
             );
             server.Start();
             _server = server;
             core.AfterListenToPort();
-            Debug.Log(
-                $"[WebSocketApi] Listening on ws://127.0.0.1:{port.ToString(CultureInfo.InvariantCulture)}/"
-            );
+            Debug.Log($"[WebSocketApi] Listening on {address}/");
         }
         catch (Exception ex)
         {

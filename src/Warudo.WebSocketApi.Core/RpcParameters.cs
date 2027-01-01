@@ -42,6 +42,11 @@ public static class RpcParameters
 
     private static T Read<T>(JToken token, string name)
     {
+        if (!Fits<T>(token))
+        {
+            throw RpcException.InvalidParameters($"The parameter '{name}' is not {TypeName<T>()}.");
+        }
+
         try
         {
             return token is T json
@@ -64,6 +69,42 @@ public static class RpcParameters
         }
     }
 
+    // Newtonsoft.Json would turn a 5 into a text, a "5" into a number and a 1.5 into a 2.
+    private static bool Fits<T>(JToken token)
+    {
+        if (typeof(T) == typeof(string) || typeof(T) == typeof(Guid))
+        {
+            return token.Type is JTokenType.String;
+        }
+
+        if (typeof(T) == typeof(bool))
+        {
+            return token.Type is JTokenType.Boolean;
+        }
+
+        if (typeof(T) == typeof(int))
+        {
+            return token.Type is JTokenType.Integer;
+        }
+
+        if (typeof(T) == typeof(double))
+        {
+            return IsNumber(token);
+        }
+
+        if (typeof(T) == typeof(string[]))
+        {
+            return token is JArray texts && texts.All(static t => t.Type is JTokenType.String);
+        }
+
+        return typeof(T) != typeof(double[]) || (token is JArray numbers && numbers.All(IsNumber));
+    }
+
+    // NaN and Infinity are no JSON, but Newtonsoft.Json reads them.
+    private static bool IsNumber(JToken token) =>
+        token.Type is JTokenType.Integer
+        || (token.Type is JTokenType.Float && double.IsFinite(token.Value<double>()));
+
     // Warudo's sandbox for mods blocks System.Reflection, which Type.Name is part of.
     private static string TypeName<T>() =>
         default(T) switch
@@ -74,6 +115,7 @@ public static class RpcParameters
             Guid => "an id",
             _ when typeof(T) == typeof(string) => "a text",
             _ when typeof(T) == typeof(JObject) => "an object",
-            _ => "a list of the right type",
+            _ when typeof(T) == typeof(string[]) => "a list of texts",
+            _ => "a list of numbers",
         };
 }

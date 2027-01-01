@@ -23,6 +23,6 @@ internal static class ExportedIds
             text = text.Replace(id, Guid.NewGuid().ToString(), StringComparison.Ordinal);
         }
 
-        return JObject.Parse(text);
+        return (JObject)RpcJson.Parse(text);
     }
 }

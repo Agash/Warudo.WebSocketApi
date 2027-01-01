@@ -3,7 +3,10 @@ namespace Warudo.Client;
 /// <summary>Where the plugin listens, the token to pair with, and how long to wait.</summary>
 public sealed class WarudoClientOptions
 {
-    /// <summary>Gets or sets the address of the plugin. The port is in the plugin's settings in Warudo.</summary>
+    /// <summary>
+    /// Gets or sets the address of the plugin. The port is in the plugin's settings in Warudo, and so is
+    /// <b>Allow other computers</b>, which a Warudo on another computer needs.
+    /// </summary>
     public Uri Endpoint { get; set; } = new("ws://127.0.0.1:19071/");
 
     /// <summary>Gets or sets the pairing token, which the plugin's settings in Warudo show.</summary>

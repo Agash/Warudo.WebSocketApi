@@ -14,6 +14,7 @@ internal sealed class FakePlugin : IAsyncDisposable
     public const string Token = "pair-me";
 
     private readonly WebApplication _app;
+    private readonly PairingGuard _pairing = new(Token, static () => TimeSpan.Zero);
     private readonly CancellationTokenSource _stop = new();
     private readonly TaskCompletionSource<(WebSocket Socket, RpcSession Session)> _connection = new(
         TaskCreationOptions.RunContinuationsAsynchronously
@@ -115,7 +116,7 @@ internal sealed class FakePlugin : IAsyncDisposable
     private async Task ServeAsync(HttpContext context)
     {
         using WebSocket socket = await context.WebSockets.AcceptWebSocketAsync();
-        RpcSession session = new(Info, Api, Token, static (_, _) => { });
+        RpcSession session = new(Info, Api, _pairing, "127.0.0.1", static (_, _) => { });
         _ = _connection.TrySetResult((socket, session));
         try
         {

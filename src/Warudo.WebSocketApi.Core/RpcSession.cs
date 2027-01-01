@@ -15,7 +15,8 @@ namespace Warudo.WebSocketApi;
 /// </remarks>
 /// <param name="info">What a client is told once it has paired.</param>
 /// <param name="api">What answers the methods for this connection.</param>
-/// <param name="token">The pairing token.</param>
+/// <param name="pairing">Decides whether the client may pair.</param>
+/// <param name="address">Where the client is.</param>
 /// <param name="onFault">Told when a method failed in a way it did not expect.</param>
 [SuppressMessage(
     "Design",
@@ -25,7 +26,8 @@ namespace Warudo.WebSocketApi;
 public sealed class RpcSession(
     ApiInfo info,
     IWarudoApi api,
-    string token,
+    PairingGuard pairing,
+    string address,
     Action<string, Exception> onFault
 )
 {
@@ -47,7 +49,7 @@ public sealed class RpcSession(
         JToken message;
         try
         {
-            message = JToken.Parse(frame);
+            message = RpcJson.Parse(frame);
         }
         catch (JsonException ex)
         {
@@ -78,18 +80,6 @@ public sealed class RpcSession(
             ["id"] = id ?? JValue.CreateNull(),
             ["error"] = new JObject { ["code"] = (int)code, ["message"] = message },
         };
-
-    // Takes the same time wherever the texts differ, so that the time does not tell how much of a guess is right.
-    private static bool AreSame(string expected, string given)
-    {
-        int difference = expected.Length ^ given.Length;
-        for (int i = 0; i < given.Length; i++)
-        {
-            difference |= given[i] ^ (i < expected.Length ? expected[i] : 0);
-        }
-
-        return difference == 0 && expected.Length > 0;
-    }
 
     private async Task<JObject?> AnswerAsync(JToken message)
     {
@@ -142,13 +132,10 @@ public sealed class RpcSession(
         };
         if (method == "auth.pair")
         {
-            IsPaired = AreSame(token, RpcParameters.Required<string>(parameters, "token"));
-            return IsPaired
-                ? info.ToJson()
-                : throw new RpcException(
-                    RpcErrorCode.Unauthorized,
-                    "The pairing token is wrong. The plugin's settings in Warudo show it."
-                );
+            IsPaired = false;
+            pairing.Check(address, RpcParameters.Required<string>(parameters, "token"));
+            IsPaired = true;
+            return info.ToJson();
         }
 
         if (!IsPaired)

@@ -1,6 +1,6 @@
 # Warudo.WebSocketApi
 
-A [Warudo](https://warudo.app) plugin that serves a JSON-RPC 2.0 API over a WebSocket on your computer, and
+A [Warudo](https://warudo.app) plugin that serves a JSON-RPC 2.0 API over a WebSocket, and
 **Warudo.Client**, the .NET client for it. Streaming and automation tools read and control the opened scene with it:
 assets and their data inputs, blueprints, nodes, characters, and the objects inside an asset.
 
@@ -34,7 +34,21 @@ Console.WriteLine($"{scene.Name} has {scene.Assets.Length} assets.");
 says why, `NotFound` or `Unauthorized` for example. When the connection ends, waiting calls fail and `Disconnected` is
 raised; `ConnectAsync` connects again.
 
-With dependency injection:
+### Warudo on another computer
+
+The plugin accepts applications on its own computer only. For a setup with two computers:
+
+1. Turn on **Allow other computers** in the plugin's settings in Warudo.
+2. Let the firewall of Warudo's computer accept incoming connections on the plugin's TCP port, for private networks only.
+3. Connect to that computer: `new() { Endpoint = new("ws://192.168.1.20:19071/"), Token = token }`.
+
+The plugin then listens on every IPv4 address of its computer.
+
+**The connection is not encrypted.** Anyone who can read the network's traffic can read the pairing token with it and
+control Warudo, so use it in a network you trust and never forward the port to the internet. Pairing stays required, and
+five wrong tokens make an address wait for a minute.
+
+### Dependency injection
 
 ```csharp
 using Warudo.Client.DependencyInjection;
@@ -163,7 +177,8 @@ installed. CI builds and tests everything else.
 - **Restart Warudo after replacing the plugin.** Warudo loads new mods while it runs, but not a second build of an
   assembly it has loaded already. It logs nothing about that.
 - **Warudo's sandbox for mods rejects an assembly without a message** when it uses `System.IO`,
-  `System.Runtime.InteropServices` or `System.Reflection`, which includes `Type.Name`.
+  `System.Runtime.InteropServices` or `System.Reflection`, which includes `Type.Name`. Its settings name what is denied;
+  `System.Net` is not among it.
 
 To try the API with a running Warudo:
 
