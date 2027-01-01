@@ -251,8 +251,8 @@ internal sealed class ClientSource(ProtocolTable table)
     {
         SourceWriter s = new(Namespace, _usings);
         _ = s.Line().Line("public sealed partial class WarudoClient").Open();
-        _ = s.Line("// The version of the protocol this client speaks.")
-            .Line($"private const int ProtocolVersion = {table.Version};");
+        _ = s.Summary("The version of the protocol this client speaks.")
+            .Line($"public const int ProtocolVersion = {table.Version};");
         foreach (ProtocolDeclaration notice in table.Of("event", "notice"))
         {
             _ = s.Summary($"Occurs when: {notice.Summary}")

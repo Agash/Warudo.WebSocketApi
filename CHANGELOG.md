@@ -8,6 +8,8 @@
   plugin then listens on every IPv4 address.
 - Five wrong pairing tokens make an address wait for a minute. The plugin answers `tooManyAttempts` (-32003) meanwhile,
   `WarudoErrorCode.TooManyAttempts` in the client.
+- `WarudoException.PluginProtocol` and `WarudoClient.ProtocolVersion` tell whether the plugin or the client is the older
+  one when they speak different versions of the protocol.
 
 ### Fixed
 

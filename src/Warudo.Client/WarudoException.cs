@@ -22,4 +22,11 @@ public sealed class WarudoException : Exception
 
     /// <summary>Gets why the plugin refused the call, or <see cref="WarudoErrorCode.None"/> when it did not answer.</summary>
     public WarudoErrorCode Code { get; init; }
+
+    /// <summary>
+    /// Gets the version of the protocol the plugin speaks, when connecting failed because it is not
+    /// <see cref="WarudoClient.ProtocolVersion"/>; otherwise null. A lower one calls for a newer plugin, a higher one for
+    /// a newer client.
+    /// </summary>
+    public int? PluginProtocol { get; init; }
 }

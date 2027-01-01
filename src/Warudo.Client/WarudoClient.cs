@@ -40,7 +40,10 @@ public sealed partial class WarudoClient(
     /// <summary>Gets a value indicating whether Warudo is connected and paired.</summary>
     public bool IsConnected => _connection is { Completion.IsCompleted: false };
 
-    /// <summary>Gets the versions of Warudo and its plugin, or null before the first connection.</summary>
+    /// <summary>
+    /// Gets the versions of Warudo and its plugin, or null before the first pairing. They are known, too, when the plugin
+    /// paired but speaks another version of the protocol, unless it is the first, which does not tell them.
+    /// </summary>
     public ApiInfo? Server { get; private set; }
 
     /// <summary>Connects to the plugin, pairs, and subscribes to the events. Does nothing when connected already.</summary>
@@ -73,7 +76,8 @@ public sealed partial class WarudoClient(
                 .ConfigureAwait(false);
             try
             {
-                Server = await PairAsync(connection, ct).ConfigureAwait(false);
+                ApiInfo server = await PairAsync(connection, ct).ConfigureAwait(false);
+                LogConnected(_logger, server.Warudo, _options.Endpoint, server.Plugin);
             }
             catch
             {
@@ -82,7 +86,6 @@ public sealed partial class WarudoClient(
             }
 
             _connection = connection;
-            LogConnected(_logger, Server.Warudo, _options.Endpoint, Server.Plugin);
             _ = ReportEndAsync(connection);
         }
         finally
@@ -185,14 +188,19 @@ public sealed partial class WarudoClient(
                 ct
             )
             .ConfigureAwait(false);
+        Server = server;
         if (server is not { Protocol: ProtocolVersion })
         {
-            string spoken = (server?.Protocol ?? 1).ToString(CultureInfo.InvariantCulture);
+            int protocol = server?.Protocol ?? 1;
+            string spoken = protocol.ToString(CultureInfo.InvariantCulture);
             string known = ProtocolVersion.ToString(CultureInfo.InvariantCulture);
-            string older = server?.Protocol > ProtocolVersion ? "application" : "plugin in Warudo";
+            string older = protocol > ProtocolVersion ? "application" : "plugin in Warudo";
             throw new WarudoException(
                 $"Warudo's WebSocket API plugin speaks version {spoken} of the protocol and this client version {known}. Update the {older}."
-            );
+            )
+            {
+                PluginProtocol = protocol,
+            };
         }
 
         _ = await connection

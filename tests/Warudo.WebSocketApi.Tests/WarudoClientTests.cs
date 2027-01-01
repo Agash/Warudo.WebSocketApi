@@ -50,12 +50,19 @@ public sealed class WarudoClientTests(TestContext testContext)
             Ct,
             new ApiInfo("9.9", protocol, "0.14.5", "2021.3")
         );
+        await using WarudoClient client = new(
+            new() { Endpoint = plugin.Endpoint, Token = FakePlugin.Token }
+        );
 
         WarudoException error = await Assert.ThrowsExactlyAsync<WarudoException>(() =>
-            plugin.ConnectAsync(Ct)
+            client.ConnectAsync(Ct)
         );
 
         Assert.Contains(advice, error.Message);
+        Assert.AreEqual(protocol, error.PluginProtocol);
+        Assert.IsNotNull(client.Server);
+        Assert.AreEqual("9.9", client.Server.Plugin);
+        Assert.IsFalse(client.IsConnected);
     }
 
     [TestMethod]
